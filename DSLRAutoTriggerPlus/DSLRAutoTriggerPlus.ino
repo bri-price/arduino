@@ -103,6 +103,7 @@ Configuration options are as follows:
 
 	
 */
+#include <WiFi.h>
 #include <AsyncTCP.h>
 #include <ESPAsyncWebServer.h>
 #include <ArduinoJson.h>
@@ -520,83 +521,36 @@ void InitServer() {
 
 		int params = request->params();
 		for (int i = 0; i < params; i++) {
-			AsyncWebParameter *p = request->getParam(i);
+			const AsyncWebParameter *p = request->getParam(i);
 			if (p->isPost()) {
 				if (p->name() == "body") {
 
 					JsonDocument doc;
 					deserializeJson(doc, (char *)p->value().c_str());
 		
-					if (doc.containsKey("triggerMode") ) {
-						cfg.triggerMode = doc["triggerMode"];
-					}
-					if (doc.containsKey("useTwoDrops") ) {
-						cfg.useTwoDrops = doc["useTwoDrops"];
-					}
-					if (doc.containsKey("delayBeforeShooting") ) {
-						cfg.delayBeforeShooting = doc["delayBeforeShooting"];
-					}
-					if (doc.containsKey("delayBeforeDrops") ) {
-						cfg.delayBeforeDrops = doc["delayBeforeDrops"];
-					}
-					if (doc.containsKey("dropOneSize") ) {
-						cfg.dropOneSize = doc["dropOneSize"];
-					}
-					if (doc.containsKey("delayBetweenDrops") ) {
-						cfg.delayBetweenDrops = doc["delayBetweenDrops"];
-					}
-					if (doc.containsKey("dropTwoSize") ) {
-						cfg.dropTwoSize = doc["dropTwoSize"];
-					}
-					if (doc.containsKey("delayBeforeFlash") ) {
-						cfg.delayBeforeFlash = doc["delayBeforeFlash"];
-					}
-					if (doc.containsKey("shootDuration") ) {
-						cfg.shootDuration = doc["shootDuration"];
-					}
-					if (doc.containsKey("delayAfterLaser") ) {
-						cfg.delayAfterLaser = doc["delayAfterLaser"];
-					}
-					if (doc.containsKey("delayAfterSound") ) {
-						cfg.delayAfterSound = doc["delayAfterSound"];
-					}
-					if (doc.containsKey("delayAfterShooting") ) {
-						cfg.delayAfterShooting = doc["delayAfterShooting"];
-					}
-
-					if (doc.containsKey("ringSections") ) {
-						cfg.ringSections = doc["ringSections"];
-					}
-					if (doc.containsKey("ringLEDs") ) {
-						cfg.ringLEDs = doc["ringLEDs"];
-					}
-					if (doc.containsKey("ringBrightness") ) {
-						cfg.ringBrightness = doc["ringBrightness"];
-					}
-					if (doc.containsKey("pixelHue") ) {
-						cfg.pixelHue = doc["pixelHue"];
-					}
-					if (doc.containsKey("pixelSaturation") ) {
-						cfg.pixelSaturation = doc["pixelSaturation"];
-					}
-					if (doc.containsKey("pixelValue") ) {
-						cfg.pixelValue = doc["pixelValue"];
-					}
-					if (doc.containsKey("enableExternalButton") ) {
-						cfg.enableExternalButton = doc["enableExternalButton"];
-					}
-					if (doc.containsKey("enableJoyCentreButton") ) {
-						cfg.enableJoyCentreButton = doc["enableJoyCentreButton"];
-					}
-					if (doc.containsKey("joySetButtonRole") ) {
-						cfg.joySetButtonRole = doc["joySetButtonRole"];
-					}
-					if (doc.containsKey("joyResetButtonRole") ) {
-						cfg.joyResetButtonRole = doc["joyResetButtonRole"];
-					}
-					if (doc.containsKey("showRingWhileSetting") ) {
-						cfg.showRingWhileSetting = doc["showRingWhileSetting"];
-					}
+					cfg.triggerMode          = (TriggerMode)(doc["triggerMode"]         | (int)cfg.triggerMode);
+					cfg.useTwoDrops          = doc["useTwoDrops"]          | cfg.useTwoDrops;
+					cfg.delayBeforeShooting  = doc["delayBeforeShooting"]  | cfg.delayBeforeShooting;
+					cfg.delayBeforeDrops     = doc["delayBeforeDrops"]     | cfg.delayBeforeDrops;
+					cfg.dropOneSize          = doc["dropOneSize"]          | cfg.dropOneSize;
+					cfg.delayBetweenDrops    = doc["delayBetweenDrops"]    | cfg.delayBetweenDrops;
+					cfg.dropTwoSize          = doc["dropTwoSize"]          | cfg.dropTwoSize;
+					cfg.delayBeforeFlash     = doc["delayBeforeFlash"]     | cfg.delayBeforeFlash;
+					cfg.shootDuration        = doc["shootDuration"]        | cfg.shootDuration;
+					cfg.delayAfterLaser      = doc["delayAfterLaser"]      | cfg.delayAfterLaser;
+					cfg.delayAfterSound      = doc["delayAfterSound"]      | cfg.delayAfterSound;
+					cfg.delayAfterShooting   = doc["delayAfterShooting"]   | cfg.delayAfterShooting;
+					cfg.ringSections         = doc["ringSections"]         | cfg.ringSections;
+					cfg.ringLEDs             = doc["ringLEDs"]             | cfg.ringLEDs;
+					cfg.ringBrightness       = doc["ringBrightness"]       | cfg.ringBrightness;
+					cfg.pixelHue             = doc["pixelHue"]             | cfg.pixelHue;
+					cfg.pixelSaturation      = doc["pixelSaturation"]      | cfg.pixelSaturation;
+					cfg.pixelValue           = doc["pixelValue"]           | cfg.pixelValue;
+					cfg.enableExternalButton = doc["enableExternalButton"]  | cfg.enableExternalButton;
+					cfg.enableJoyCentreButton= doc["enableJoyCentreButton"] | cfg.enableJoyCentreButton;
+					cfg.joySetButtonRole     = doc["joySetButtonRole"]     | cfg.joySetButtonRole;
+					cfg.joyResetButtonRole   = doc["joyResetButtonRole"]   | cfg.joyResetButtonRole;
+					cfg.showRingWhileSetting = doc["showRingWhileSetting"]  | cfg.showRingWhileSetting;
 		
 					SaveSettings();
 					updateScreen = true;
