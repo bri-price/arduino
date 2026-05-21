@@ -1,0 +1,46 @@
+Adafruit_NeoPixel pixels(NUMPIXELS, NEODATA_PIN, NEO_GRB + NEO_KHZ800);
+Preferences preferences;
+
+// OLED uses standard pins for SCL and SDA
+U8X8_SSD1306_128X64_NONAME_SW_I2C u8x8(SCL, SDA, U8X8_PIN_NONE);	 // OLEDs without Reset of the Display
+
+// Run a web server on port 80
+AsyncWebServer server(80);
+
+CONFIGURATION cfg;
+
+// run time values
+bool joystickRight = true;
+bool lastJoyLeft = false;
+bool lastJoyRight = false;
+MenuMode menuItem = MenuReady;
+
+bool updateScreen = true;
+int delayVal = 0;
+int	downwardsDelay = 500;
+int	sidewaysDelay = 501;
+double accelerationFactor = 1.3;
+bool cameraTestIsRunning = false;
+bool solenoidTestIsRunning = false;
+bool ringColTestIsRunning = false;
+bool ringTestIsRunning = false;
+bool ringSectionTestIsRunning = false;
+bool ringOnOff = false;
+
+bool waitingToShoot = false;
+bool waitingToTestCamera = false;
+bool waitingToTestFlash = false;
+bool waitingToTestSolenoid = false;
+bool waitingToTestRingFlash = false;
+bool waitingToCancel = false;
+
+bool connectedToWifi = false;
+int soundCalibrationLevel = 0;
+int lightCalibrationLevel = 0;
+int touchThreshold = 20;
+int testSection = 0;
+int testLoop = 5;
+int maxLEDs = 0;
+
+uint32_t pixelColour = 0;
+bool whiteOnly = true;

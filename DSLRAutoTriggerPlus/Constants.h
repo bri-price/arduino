@@ -1,0 +1,53 @@
+const int ringSectionVals[] = { 2, 3, 4, 5, 6, 10, 12, 15, 20, 30, 60 };
+const int NUMSECTIONS = 11;
+
+const uint32_t pixelColours[] = { 
+	pixels.Color(0, 0, 0), 
+	pixels.Color(10, 10, 10), 
+	pixels.Color(20, 20, 20), 
+	pixels.Color(40, 40, 40), 
+	pixels.Color(80, 80, 80),
+	pixels.Color(150, 150, 150),
+	pixels.Color(255, 255, 255)
+};
+const int NUMLEVELS = 6;
+String menuTitles[MenuLastItem];
+
+void InitMenu() {
+
+// 	menuTitles[MenuReady] = 
+	menuTitles[MenuTriggerMode] =			"      Mode      ";
+	menuTitles[MenuRingSections] =			"Num sections    ";
+	menuTitles[MenuRingLEDs] =				"Num LEDS        ";
+	menuTitles[MenuRingBrightness] =		"Ring Brightness ";
+	menuTitles[MenuRingHue] =				"Ring Hue        ";
+	menuTitles[MenuRingSaturation] =		"Ring Saturation ";
+	menuTitles[MenuRingValue] =				"Ring Value      ";
+	menuTitles[MenuTestRing] =				"Test Ring       ";
+	menuTitles[MenuShowRing] =				"On While Testing";
+	menuTitles[MenuRingOnOff] =				"Switch Ring     ";
+	menuTitles[MenuDelayBeforeShooting] =	"Pre-shoot delay ";
+	menuTitles[MenuDelayBeforeDrops] =		"Pre-drop delay  ";
+	menuTitles[MenuDropOneSize] = 			"1st drop size   ";
+	menuTitles[MenuUseTwoDrops] = 			"Use 2 drops     ";
+	menuTitles[MenuDropTwoSize] = 			"2nd drop size   ";
+	menuTitles[MenuDelayBetweenDrops] = 	"Mid-drop delay  ";
+	menuTitles[MenuDelayBeforeFlash] = 		"Pre-flash delay ";
+	menuTitles[MenuDelayAfterLaser] = 		"Post-laser delay";
+	menuTitles[MenuDelayAfterSound] = 		"Post-sound delay";
+	menuTitles[MenuShootDuration] = 		"Exposure time   ";
+	menuTitles[MenuDelayAfterShooting] = 	"Post-shoot delay";
+	menuTitles[MenuAlignLaser] = 			"Align laser     ";
+	menuTitles[MenuCalibrateSoundLevel] =	"Calibrate sound ";
+	menuTitles[MenuCalibrateLightLevel] =	"Calibrate light ";
+	menuTitles[MenuEnableExternalButton] =	"External button ";
+	menuTitles[MenuEnableJoyCentreButton] =	"Joystick button ";
+	menuTitles[MenuJoySetButtonRole] =		"SET button role ";
+	menuTitles[MenuJoyResetButtonRole] =	"RST button role ";
+	menuTitles[MenuTestCamera] =			"Test Camera     ";
+	menuTitles[MenuTestFlash] =				"Test Flash      ";
+	menuTitles[MenuTestSolenoid] =			"Test Solenoid   ";
+	menuTitles[MenuDebugMicrophone] =		"Debug microphone";
+	menuTitles[MenuSaveSettings] =			"      Save      ";
+	menuTitles[MenuIPAddress] =				"   IP Address   ";
+}
