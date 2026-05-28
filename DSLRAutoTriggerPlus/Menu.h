@@ -12,6 +12,7 @@ enum MenuMode {
 	MenuTestRing,
 	MenuDelayBeforeShooting,
 	MenuDelayBeforeDrops,
+	MenuNeedleSize,
 	MenuDropOneSize,
 	MenuUseTwoDrops,
 	MenuDropTwoSize,
@@ -28,12 +29,12 @@ enum MenuMode {
 	MenuEnableJoyCentreButton,
 	MenuJoySetButtonRole,
 	MenuJoyResetButtonRole,
-	MenuSaveSettings,
 	MenuTestCamera,
 	MenuTestFlash,
+	MenuTestDropSize,
 	MenuTestSolenoid,
 	MenuDebugMicrophone,
+	MenuSaveSettings,
 	MenuIPAddress,
-
 	MenuLastItem
 };

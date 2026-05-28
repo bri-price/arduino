@@ -2,7 +2,8 @@ Adafruit_NeoPixel pixels(NUMPIXELS, NEODATA_PIN, NEO_GRB + NEO_KHZ800);
 Preferences preferences;
 
 // OLED uses standard pins for SCL and SDA
-U8X8_SSD1306_128X64_NONAME_SW_I2C u8x8(SCL, SDA, U8X8_PIN_NONE);	 // OLEDs without Reset of the Display
+// U8X8_SSD1306_128X64_NONAME_SW_I2C u8x8(SCL, SDA, U8X8_PIN_NONE);	 // OLEDs without Reset of the Display
+U8X8_SSD1306_128X64_NONAME_HW_I2C u8x8(U8X8_PIN_NONE);
 
 // Run a web server on port 80
 AsyncWebServer server(80);
@@ -21,6 +22,7 @@ int	downwardsDelay = 500;
 int	sidewaysDelay = 501;
 double accelerationFactor = 1.3;
 bool cameraTestIsRunning = false;
+bool dropTestIsRunning = false;
 bool solenoidTestIsRunning = false;
 bool ringColTestIsRunning = false;
 bool ringTestIsRunning = false;
@@ -31,6 +33,7 @@ bool waitingToShoot = false;
 bool waitingToTestCamera = false;
 bool waitingToTestFlash = false;
 bool waitingToTestSolenoid = false;
+bool waitingToTestDrop = false;
 bool waitingToTestRingFlash = false;
 bool waitingToCancel = false;
 

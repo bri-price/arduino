@@ -125,8 +125,12 @@ Configuration options are as follows:
 bool InitLittleFS() {
   if(!LittleFS.begin(true)){
     debugln("An Error has occurred while mounting LittleFS");
+		PrintToOLEDFullLine(6, F("LittleFS FAIL"));
+		delay(UI_LONG_DELAY);
     return false;
   }
+	PrintToOLEDFullLine(6, F("LittleFS OK"));
+	delay(UI_LONG_DELAY);
   return true;
 }
 
@@ -199,7 +203,7 @@ bool InitWifiSSID(char *ssid, char *pass) {
 	WiFi.begin(ssid, pass);
 
 	// wait for up to 10 seconds to get connected
-	while (WiFi.status() != WL_CONNECTED && attempts < 15) {
+	while (WiFi.status() != WL_CONNECTED && attempts < 8) {
 		delay(WIFI_DELAY);
 		PrintToOLED(attempts, 6, ".");
 		attempts = attempts + 1;
@@ -248,6 +252,7 @@ bool MenuItemIsInvalid() {
 					menuItem == MenuDebugMicrophone ||
 					menuItem == MenuDelayAfterSound ||
 					menuItem == MenuTestSolenoid ||
+					menuItem == MenuTestDropSize ||
 					menuItem == MenuDelayBetweenDrops ||
 					menuItem == MenuDelayBeforeFlash);
 		case soundTriggerFlash:
@@ -268,6 +273,7 @@ bool MenuItemIsInvalid() {
 					menuItem == MenuAlignLaser ||
 					menuItem == MenuDelayAfterLaser ||
 					menuItem == MenuTestSolenoid ||
+					menuItem == MenuTestDropSize ||
 					menuItem == MenuDelayBetweenDrops ||
 					menuItem == MenuDelayBeforeFlash);
 		case lightShootCamera:
@@ -291,6 +297,7 @@ bool MenuItemIsInvalid() {
 					menuItem == MenuDelayAfterLaser ||
 					menuItem == MenuDelayAfterSound ||
 					menuItem == MenuTestSolenoid ||
+					menuItem == MenuTestDropSize ||
 					menuItem == MenuTestRing ||
 					menuItem == MenuTestFlash ||
 					menuItem == MenuDelayBetweenDrops ||
@@ -438,6 +445,7 @@ void InitServer() {
 		response->addHeader("Access-Control-Allow-Origin", "*");
 		request->send(response);
 		waitingToTestCamera = true;
+		PrintToOLEDFullLine(6, "API: test camera");
 	});
 
 	server.on("/test/flash", HTTP_POST, [] (AsyncWebServerRequest *request) {
@@ -445,6 +453,7 @@ void InitServer() {
 		response->addHeader("Access-Control-Allow-Origin", "*");
 		request->send(response);
 		waitingToTestFlash = true;
+		PrintToOLEDFullLine(6, "API: test flash ");
 	});
 	
 	server.on("/test/solenoid", HTTP_POST, [] (AsyncWebServerRequest *request) {
@@ -452,6 +461,14 @@ void InitServer() {
 		response->addHeader("Access-Control-Allow-Origin", "*");
 		request->send(response);
 		waitingToTestSolenoid = true;
+		PrintToOLEDFullLine(6, "API: test sol   ");
+	});
+
+	server.on("/test/drop", HTTP_POST, [] (AsyncWebServerRequest *request) {
+		AsyncWebServerResponse *response = request->beginResponse(200, "text/plain", "OK");
+		response->addHeader("Access-Control-Allow-Origin", "*");
+		request->send(response);
+		waitingToTestDrop = true;
 	});
 
 	server.on("/test/ringflash", HTTP_POST, [] (AsyncWebServerRequest *request) {
@@ -461,7 +478,7 @@ void InitServer() {
 		waitingToTestRingFlash = true;
 	});
 
-    server.on("/shoot", HTTP_POST, [] (AsyncWebServerRequest *request) {
+  server.on("/shoot", HTTP_POST, [] (AsyncWebServerRequest *request) {
 		AsyncWebServerResponse *response = request->beginResponse(200, "text/plain", "OK");
 		response->addHeader("Access-Control-Allow-Origin", "*");
 		request->send(response);
@@ -469,14 +486,14 @@ void InitServer() {
 		waitingToShoot = true;
 	});
 
-    server.on("/shoot", HTTP_GET, [] (AsyncWebServerRequest *request) {
+  server.on("/shoot", HTTP_GET, [] (AsyncWebServerRequest *request) {
 		AsyncWebServerResponse *response = request->beginResponse(200, "text/plain", "OK");
 		response->addHeader("Access-Control-Allow-Origin", "*");
 		request->send(response);
 		waitingToShoot = true;
 	});
 
-    server.on("/cancel", HTTP_POST, [] (AsyncWebServerRequest *request) {
+  server.on("/cancel", HTTP_POST, [] (AsyncWebServerRequest *request) {
 		AsyncWebServerResponse *response = request->beginResponse(200, "text/plain", "OK");
 		response->addHeader("Access-Control-Allow-Origin", "*");
 		request->send(response);
@@ -490,6 +507,7 @@ void InitServer() {
 		response->addHeader("Access-Control-Allow-Origin", "*");
       	
 		data["triggerMode"] = (int)cfg.triggerMode;
+		data["needleSize"] = (int)cfg.needleSize;
 		data["useTwoDrops"] = cfg.useTwoDrops;
 		data["delayBeforeShooting"] = cfg.delayBeforeShooting;
 		data["delayBeforeDrops"] = cfg.delayBeforeDrops;
@@ -529,6 +547,7 @@ void InitServer() {
 					deserializeJson(doc, (char *)p->value().c_str());
 		
 					cfg.triggerMode          = (TriggerMode)(doc["triggerMode"]         | (int)cfg.triggerMode);
+					cfg.needleSize           = (NeedleSize)(doc["needleSize"]         | (int)cfg.needleSize);
 					cfg.useTwoDrops          = doc["useTwoDrops"]          | cfg.useTwoDrops;
 					cfg.delayBeforeShooting  = doc["delayBeforeShooting"]  | cfg.delayBeforeShooting;
 					cfg.delayBeforeDrops     = doc["delayBeforeDrops"]     | cfg.delayBeforeDrops;
@@ -574,6 +593,7 @@ void InitConfig() {
 
 	preferences.begin("dslrtrig", true);
 	cfg.triggerMode          = (TriggerMode)preferences.getUChar("trigMode",    (uint8_t)cfg.triggerMode);
+	cfg.needleSize          = (NeedleSize)preferences.getUChar("needleSize",    (uint8_t)cfg.needleSize);
 	cfg.useTwoDrops          = preferences.getBool ("twoDrops",    cfg.useTwoDrops);
 	cfg.delayBeforeShooting  = preferences.getUShort("dlyShoot",   cfg.delayBeforeShooting);
 	cfg.delayBeforeDrops     = preferences.getUShort("dlyDrops",   cfg.delayBeforeDrops);
@@ -606,6 +626,7 @@ void SaveSettings() {
 
 	preferences.begin("dslrtrig", false);
 	preferences.putUChar ("trigMode",    (uint8_t)cfg.triggerMode);
+	preferences.putUChar ("needleSize",    (uint8_t)cfg.needleSize);
 	preferences.putBool  ("twoDrops",    cfg.useTwoDrops);
 	preferences.putUShort("dlyShoot",    cfg.delayBeforeShooting);
 	preferences.putUShort("dlyDrops",    cfg.delayBeforeDrops);
@@ -716,6 +737,7 @@ void setup() {
 	InitSerial();
 	InitConfig();
 	InitGPIO();
+	InitWire();
 	InitOLED();
 	InitWifi();
 	InitServer();
@@ -787,7 +809,7 @@ void loop() {
 		}
 		switch (menuItem) {
 			case MenuReady:
-				PrintToOLEDFullLine(0, F("DSLR TRIGGER 3.0"));
+				PrintToOLEDFullLine(0, F("DSLR TRIGGER 4.0"));
 				PrintToOLEDFullLine(2, F("READY"));
 				PrintToOLEDFullLine(6, F("  "));
 				break;
@@ -835,6 +857,29 @@ void loop() {
 						break;
 					default:
 						PrintToOLEDFullLine(6, (int)cfg.triggerMode);
+						break;
+						
+				}
+				break;
+			case MenuNeedleSize:
+				switch (cfg.needleSize) {
+					case fourteen:
+						PrintToOLEDFullLine(6, F("14G - Blue      "));
+						break;
+					case fifteen:
+						PrintToOLEDFullLine(6, F("15G - Purple    "));
+						break;
+					case eighteen:
+						PrintToOLEDFullLine(6, F("18G - Green     "));
+						break;
+					case twentyone:
+						PrintToOLEDFullLine(6, F("21G - Orange    "));
+						break;
+					case twentytwo:
+						PrintToOLEDFullLine(6, F("22G - Brown     "));
+						break;
+					default:
+						PrintToOLEDFullLine(6, (int)cfg.needleSize);
 						break;
 						
 				}
@@ -959,6 +1004,9 @@ void loop() {
 			case MenuTestSolenoid:
 				PrintToOLEDFullLineOnOff(6, solenoidTestIsRunning);
 				break;
+			case MenuTestDropSize:
+				PrintToOLEDFullLineOnOff(6, dropTestIsRunning);
+				break;
 			default:
 				PrintToOLEDFullLine(6, (int)menuItem);
 				break;
@@ -1014,6 +1062,11 @@ void loop() {
 		TestSolenoid();
 	}
 
+	if (waitingToTestDrop) {
+		waitingToTestDrop = false;
+		TestDropSize();
+	}
+
 	if (waitingToTestRingFlash) {
 		waitingToTestRingFlash = false;
 		TestRingFlash();
@@ -1048,6 +1101,9 @@ void loop() {
 				break;
 			case MenuTriggerMode:
 				cfg.triggerMode = (TriggerMode)NormaliseIntVal8((uint8_t)cfg.triggerMode, 1, 0, 9, true);
+				break;
+			case MenuNeedleSize:
+				cfg.needleSize = (NeedleSize)NormaliseIntVal8((uint8_t)cfg.needleSize, 1, 0, 4, true);
 				break;
 			case MenuUseTwoDrops:
 				cfg.useTwoDrops = !cfg.useTwoDrops;
@@ -1164,6 +1220,9 @@ void loop() {
 			case MenuTestSolenoid:
 				TestSolenoid();
 				break;
+			case MenuTestDropSize:
+				TestDropSize();
+				break;
 			default:
 				debug("Unhandled menu item: ");
 				debugln((int)menuItem);
@@ -1224,16 +1283,22 @@ void loop() {
 	}
 }
 
+void InitWire() {
+	Wire.begin(SDA, SCL);
+  Wire.setClock(400000);   // Fast I2C (400kHz)
+}
+
 void InitOLED() {
 
 	u8x8.begin();
+    u8x8.setPowerSave(0);	
 	u8x8.setFont(u8x8_font_8x13B_1x2_r);
-	PrintToOLED(0, 0, F("DSLR TRIGGER 3.0"));
+	PrintToOLED(0, 0, F("DSLR TRIGGER 4.0"));
 }
 
 void ResetOLED() {
 	ClearScreen();
-	PrintToOLED(0, 0, F("DSLR TRIGGER 3.0"));
+	PrintToOLED(0, 0, F("DSLR TRIGGER 4.0"));
 }
 
 void ClearScreen() {
@@ -1717,10 +1782,38 @@ void TestCamera() {
 	cameraTestIsRunning = !cameraTestIsRunning;
 }
 
+
 void TestSolenoid() {
 	Turn(solenoid,(solenoidTestIsRunning ? OFF: ON));
 	solenoidTestIsRunning = !solenoidTestIsRunning;
 }
+
+void TestDropSize() {
+
+	if (solenoidTestIsRunning) {
+		Turn(solenoid, OFF);
+		solenoidTestIsRunning = false;
+		delay(2000);
+	}
+
+	dropTestIsRunning = true;
+	Turn(solenoid, ON);
+
+	delay(cfg.dropOneSize);				// open the solenoid for the configured amount of time for the first drop
+	Turn(solenoid, OFF);
+
+	if (cfg.useTwoDrops) {
+
+		delay(cfg.delayBetweenDrops);	// wait for the next drop
+		Turn(solenoid, ON);				// open the solenoid for the configured amount of time for the second drop
+
+		delay(cfg.dropTwoSize);			
+		Turn(solenoid, OFF);
+	}
+	dropTestIsRunning = false;
+
+}
+
 
 void TestFlash() {
 	Turn(flash,ON);

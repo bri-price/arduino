@@ -1,18 +1,18 @@
-#define	ON				HIGH
-#define OFF				LOW
+#define	ON				          HIGH
+#define OFF				          LOW
 
 // UI defines
 #define	MAXSIDEWAYSDELAY		501
 #define FLASH_DURATION			5
-#define CAMERA_DURATION			350
+#define CAMERA_DURATION     350
 
-#define WIFI_DELAY				500
+#define WIFI_DELAY		  		500
 
 #define SEQUENCE_DELAY			10
-#define UI_DELAY				100
-#define UI_LONG_DELAY			1000
+#define UI_DELAY				    100
+#define UI_LONG_DELAY			  1000
 
-#define NUMPIXELS			60
+#define NUMPIXELS			      60
 
 #define DEBUG	1
 

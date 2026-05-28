@@ -22,3 +22,11 @@ enum TriggerMode {
 	ringSectionHSV,
 	manual
 };
+
+enum NeedleSize {
+	fourteen,
+	fifteen,
+	eighteen,
+	twentyone,
+	twentytwo
+};

@@ -24,6 +24,7 @@ typedef struct {
 	uint8_t joySetButtonRole = 2;		// 1 = fire
 	uint8_t joyResetButtonRole = 1;	// 2 = save
 	bool showRingWhileSetting = false;
+	NeedleSize needleSize = twentyone;
 	
 } CONFIGURATION;
 

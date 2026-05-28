@@ -1,5 +1,5 @@
 var hideClass = 'd-none';
-var url = "http://192.168.1.157";
+var url = "";
 
 function GetURL(endpoint) {
 	if (url)
@@ -397,7 +397,7 @@ function setCookie(cname, cvalue, exdays) {
 url = getCookie('url');
 console.log('cookie', url);
 if (url == '') {
-	url = 'localhost';
+	url = '';
 }
 $('#ipaddress').val(url);
 
