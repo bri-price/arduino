@@ -1,12 +1,11 @@
 typedef struct {
 
-	TriggerMode triggerMode = buttonTrigger;
+	TriggerMode triggerMode = dropSequence;
 	bool useTwoDrops = false;
 	uint16_t delayBeforeShooting = 1000;
 	uint16_t delayBeforeDrops = 100;
-	uint16_t dropOneSize = 95;
 	uint16_t delayBetweenDrops = 100;
-	uint16_t dropTwoSize = 95;
+	uint16_t delayBetweenSequence = 1000;
 	uint16_t delayBeforeFlash = 300;
 	uint16_t shootDuration = 2000;
 	uint16_t delayAfterLaser = 50;
@@ -25,6 +24,8 @@ typedef struct {
 	uint8_t joyResetButtonRole = 1;	// 2 = save
 	bool showRingWhileSetting = false;
 	NeedleSize needleSize = twentyone;
+	DropSize dropOneSize = medium;
+	DropSize dropTwoSize = medium;
 	
 } CONFIGURATION;
 

@@ -11,6 +11,48 @@ const uint32_t pixelColours[] = {
 	pixels.Color(255, 255, 255)
 };
 const int NUMLEVELS = 6;
+
+String triggerModes[] = {
+	"Drop Sequence",
+	"Constant Stream",
+	"Laser - Flash",
+	"Laser - Camera",
+	"Sound - Flash",
+	"Sound - Camera",
+	"Light - Camera",
+	"Ring Flash Whi",
+	"Ring Flash HSV",
+	"Ring Section Whi",
+	"Ring Section HSV",
+	"Manual Camera"
+};
+
+String needleSizes[] = {
+	"14G - Blue",
+	"15G - Purple",
+	"18G - Green",
+	"21G - Orange",
+	"22G - Brown"
+};
+
+String buttonRoles[] = {
+	"None",
+	"Init sequence",
+	"Save settings"
+};
+
+String dropSizes[] = {
+	"Small",
+	"Medium",
+	"Large"
+};
+						
+const int dropDelays[] = {
+	60,
+	100,
+	160
+};
+
 String menuTitles[MenuLastItem];
 
 void InitMenu() {
@@ -33,6 +75,7 @@ void InitMenu() {
 	menuTitles[MenuUseTwoDrops] = 					"Use 2 drops     ";
 	menuTitles[MenuDropTwoSize] = 					"2nd drop size   ";
 	menuTitles[MenuDelayBetweenDrops] = 		"Mid-drop delay  ";
+	menuTitles[MenuDelayBetweenSequence] = 	"Sequence delay  ";
 	menuTitles[MenuDelayBeforeFlash] = 			"Pre-flash delay ";
 	menuTitles[MenuDelayAfterLaser] = 			"Post-laser delay";
 	menuTitles[MenuDelayAfterSound] = 			"Post-sound delay";

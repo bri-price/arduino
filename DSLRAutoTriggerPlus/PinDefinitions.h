@@ -17,7 +17,8 @@
 #define ANALOG_PIN			34
 
 // button
-#define BUTTON_PIN			36
+//#define BUTTON_PIN			36
+#define BUTTON_PIN			33
 
 // solenoid
 #define SOLENOID_PIN		13
@@ -27,6 +28,9 @@
 #define JOY_DOWN_PIN		14
 #define JOY_LEFT_PIN		27
 #define JOY_RIGHT_PIN		26
-#define JOY_MID_PIN			25
-#define JOY_RST_PIN			15
-#define JOY_SET_PIN			33
+
+#define JOY_MID_PIN			25  // this is now the SAVE PIN
+
+#define JOY_RST_PIN			15  // these are not accessible now
+#define JOY_SET_PIN			33  // and this pin is used for the external button
+

@@ -10,12 +10,13 @@ enum Device {
 };
 
 enum TriggerMode {
-	buttonTrigger,
-	laserTriggerFlash,
-	laserShootCamera,
-	soundTriggerFlash,
-	soundShootCamera,
-	lightShootCamera,
+	dropSequence,
+	dropStream,
+	laserTriggersFlash,
+	laserShootsCamera,
+	soundTriggersFlash,
+	soundShootsCamera,
+	lightShootsCamera,
 	ringFlashWhite,
 	ringFlashHSV,
 	ringSectionWhite,
@@ -29,4 +30,10 @@ enum NeedleSize {
 	eighteen,
 	twentyone,
 	twentytwo
+};
+
+enum DropSize {
+	small,
+	medium,
+	large
 };

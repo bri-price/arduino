@@ -125,11 +125,11 @@ Configuration options are as follows:
 bool InitLittleFS() {
   if(!LittleFS.begin(true)){
     debugln("An Error has occurred while mounting LittleFS");
-		PrintToOLEDFullLine(6, F("LittleFS FAIL"));
+		PrintToOLEDFullLine(6, F("File System FAIL"));
 		delay(UI_LONG_DELAY);
     return false;
   }
-	PrintToOLEDFullLine(6, F("LittleFS OK"));
+	PrintToOLEDFullLine(6, F("File System OK"));
 	delay(UI_LONG_DELAY);
   return true;
 }
@@ -224,39 +224,224 @@ bool InitWifiSSID(char *ssid, char *pass) {
 	return true;
 }
 
-bool MenuItemIsInvalid() {
+// bool MenuItemIsInvalid() {
+
+// 	// determines whether the newly selected menu item
+// 	// should be shown, based on other configured options
+// 	if (cfg.useTwoDrops == false && (menuItem == MenuDropTwoSize || menuItem == MenuDelayBetweenDrops)) {
+// 		return true;
+// 	}
+
+// 	switch (cfg.triggerMode) {
+// 		case laserTriggersFlash:
+// 		case laserShootsCamera:
+// 			return (menuItem == MenuDelayBeforeDrops || 
+// 					menuItem == MenuRingSections ||
+// 					menuItem == MenuRingLEDs ||
+// 					menuItem == MenuRingBrightness ||
+// 					menuItem == MenuRingHue ||
+// 					menuItem == MenuRingSaturation ||
+// 					menuItem == MenuRingValue ||
+// 					menuItem == MenuShowRing ||
+// 					menuItem == MenuRingOnOff ||
+// 					menuItem == MenuUseTwoDrops ||
+// 					menuItem == MenuShootDuration ||
+// 					menuItem == MenuDropTwoSize ||
+// 					menuItem == MenuCalibrateSoundLevel ||
+// 					menuItem == MenuCalibrateLightLevel ||
+// 					menuItem == MenuDebugMicrophone ||
+// 					menuItem == MenuDelayAfterSound ||
+// 					menuItem == MenuTestSolenoid ||
+// 					menuItem == MenuTestDropSize ||
+// 					menuItem == MenuDelayBetweenSequence ||
+// 					menuItem == MenuDelayBetweenDrops ||
+// 					menuItem == MenuDelayBeforeFlash);
+// 		case soundTriggersFlash:
+// 		case soundShootsCamera:
+// 			return (menuItem == MenuDelayBeforeDrops || 
+// 					menuItem == MenuRingSections ||
+// 					menuItem == MenuRingLEDs ||
+// 					menuItem == MenuRingBrightness ||
+// 					menuItem == MenuRingHue ||
+// 					menuItem == MenuRingSaturation ||
+// 					menuItem == MenuRingValue ||
+// 					menuItem == MenuShowRing ||
+// 					menuItem == MenuRingOnOff ||
+// 					menuItem == MenuShootDuration ||
+// 					menuItem == MenuDropOneSize ||
+// 					menuItem == MenuUseTwoDrops ||
+// 					menuItem == MenuDropTwoSize ||
+// 					menuItem == MenuAlignLaser ||
+// 					menuItem == MenuDelayAfterLaser ||
+// 					menuItem == MenuTestSolenoid ||
+// 					menuItem == MenuTestDropSize ||
+// 					menuItem == MenuDelayBetweenDrops ||
+// 					menuItem == MenuDelayBeforeFlash);
+// 		case lightShootsCamera:
+// 			return (menuItem == MenuDelayBeforeDrops || 
+// 					menuItem == MenuDelayBeforeShooting ||
+// 					menuItem == MenuRingSections ||
+// 					menuItem == MenuRingLEDs ||
+// 					menuItem == MenuRingBrightness ||
+// 					menuItem == MenuRingHue ||
+// 					menuItem == MenuRingSaturation ||
+// 					menuItem == MenuRingValue ||
+// 					menuItem == MenuShowRing ||
+// 					menuItem == MenuRingOnOff ||
+// 					menuItem == MenuShootDuration ||
+// 					menuItem == MenuDropOneSize ||
+// 					menuItem == MenuUseTwoDrops ||
+// 					menuItem == MenuDropTwoSize ||
+// 					menuItem == MenuCalibrateSoundLevel ||
+// 					menuItem == MenuDebugMicrophone ||
+// 					menuItem == MenuAlignLaser ||
+// 					menuItem == MenuDelayAfterLaser ||
+// 					menuItem == MenuDelayAfterSound ||
+// 					menuItem == MenuTestSolenoid ||
+// 					menuItem == MenuTestDropSize ||
+// 					menuItem == MenuTestRing ||
+// 					menuItem == MenuTestFlash ||
+// 					menuItem == MenuDelayBetweenDrops ||
+// 					menuItem == MenuDelayBeforeFlash);
+// 		case ringFlashWhite:
+// 			if (menuItem == MenuRingSections ||
+// 				menuItem == MenuRingLEDs) {
+// 				return true;
+// 			}
+// 		case ringSectionWhite:
+// 			return (menuItem == MenuDelayBeforeDrops || 
+// 					menuItem == MenuDropOneSize ||
+// 					menuItem == MenuRingHue ||
+// 					menuItem == MenuRingSaturation ||
+// 					menuItem == MenuRingValue ||
+// 					menuItem == MenuShowRing ||
+// 					menuItem == MenuRingOnOff ||
+// 					menuItem == MenuUseTwoDrops ||
+// 					menuItem == MenuDropTwoSize ||
+// 					menuItem == MenuAlignLaser ||
+// 					menuItem == MenuDelayAfterLaser ||
+// 					menuItem == MenuCalibrateSoundLevel ||
+// 					menuItem == MenuCalibrateLightLevel ||
+// 					menuItem == MenuDebugMicrophone ||
+// 					menuItem == MenuDelayAfterSound ||
+// 					menuItem == MenuTestSolenoid ||
+// 					menuItem == MenuTestFlash ||
+// 					menuItem == MenuDelayBetweenDrops ||
+// 					menuItem == MenuDelayBeforeFlash);
+// 		case ringFlashHSV:
+// 			if (menuItem == MenuRingSections ||
+// 				menuItem == MenuRingLEDs) {
+// 				return true;
+// 			}
+// 		case ringSectionHSV:
+// 			return (menuItem == MenuDelayBeforeDrops || 
+// 					menuItem == MenuDropOneSize ||
+// 					menuItem == MenuRingBrightness ||
+// 					menuItem == MenuRingOnOff ||
+// 					menuItem == MenuUseTwoDrops ||
+// 					menuItem == MenuDropTwoSize ||
+// 					menuItem == MenuDelayBetweenSequence ||
+// 					menuItem == MenuAlignLaser ||
+// 					menuItem == MenuDelayAfterLaser ||
+// 					menuItem == MenuCalibrateSoundLevel ||
+// 					menuItem == MenuCalibrateLightLevel ||
+// 					menuItem == MenuDebugMicrophone ||
+// 					menuItem == MenuDelayAfterSound ||
+// 					menuItem == MenuTestSolenoid ||
+// 					menuItem == MenuTestFlash ||
+// 					menuItem == MenuDelayBetweenDrops ||
+// 					menuItem == MenuDelayBeforeFlash);
+// 		case manual:
+// 			return (menuItem == MenuDelayBeforeDrops || 
+// 					menuItem == MenuDropOneSize ||
+// 					menuItem == MenuRingBrightness ||
+// 					menuItem == MenuShowRing ||
+// 					menuItem == MenuUseTwoDrops ||
+// 					menuItem == MenuDelayBetweenSequence ||
+// 					menuItem == MenuDropTwoSize ||
+// 					menuItem == MenuAlignLaser ||
+// 					menuItem == MenuDelayAfterLaser ||
+// 					menuItem == MenuCalibrateSoundLevel ||
+// 					menuItem == MenuCalibrateLightLevel ||
+// 					menuItem == MenuDebugMicrophone ||
+// 					menuItem == MenuDelayAfterSound ||
+// 					menuItem == MenuTestSolenoid ||
+// 					menuItem == MenuTestFlash ||
+// 					menuItem == MenuDelayBetweenDrops ||
+// 					menuItem == MenuDelayBeforeFlash);
+// 		case dropStream:
+// 			return (menuItem == MenuDelayAfterLaser || 
+// 							menuItem == MenuDelayAfterSound ||
+// 							menuItem == MenuShootDuration ||
+// 							menuItem == MenuUseTwoDrops ||
+// 							menuItem == MenuDropTwoSize ||
+// 							menuItem == MenuRingSections ||
+// 							menuItem == MenuRingLEDs ||
+// 							menuItem == MenuShowRing ||
+// 							menuItem == MenuTestRing ||
+// 							menuItem == MenuRingBrightness ||
+// 							menuItem == MenuRingHue ||
+// 							menuItem == MenuRingSaturation ||
+// 							menuItem == MenuRingValue ||
+// 							menuItem == MenuCalibrateSoundLevel ||
+// 							menuItem == MenuCalibrateLightLevel ||
+// 							menuItem == MenuDebugMicrophone ||
+// 							menuItem == MenuAlignLaser);
+// 		default:
+// 			return (menuItem == MenuDelayAfterLaser || 
+// 					menuItem == MenuDelayAfterSound ||
+// 					menuItem == MenuShootDuration ||
+// 					menuItem == MenuDelayBetweenSequence ||
+// 					menuItem == MenuRingSections ||
+// 					menuItem == MenuRingLEDs ||
+// 					menuItem == MenuShowRing ||
+// 					menuItem == MenuTestRing ||
+// 					menuItem == MenuRingBrightness ||
+// 					menuItem == MenuRingHue ||
+// 					menuItem == MenuRingSaturation ||
+// 					menuItem == MenuRingValue ||
+// 					menuItem == MenuCalibrateSoundLevel ||
+// 					menuItem == MenuCalibrateLightLevel ||
+// 					menuItem == MenuDebugMicrophone ||
+// 					menuItem == MenuAlignLaser);
+// 	}
+// 	return false;
+// }
+
+bool MenuItemIsValid() {
 
 	// determines whether the newly selected menu item
 	// should be shown, based on other configured options
 	if (cfg.useTwoDrops == false && (menuItem == MenuDropTwoSize || menuItem == MenuDelayBetweenDrops)) {
-		return true;
+		return false;
 	}
 
 	switch (cfg.triggerMode) {
-		case laserTriggerFlash:
-		case laserShootCamera:
+		case laserTriggersFlash:
+		case laserShootsCamera:
 			return (menuItem == MenuDelayBeforeDrops || 
-					menuItem == MenuRingSections ||
-					menuItem == MenuRingLEDs ||
-					menuItem == MenuRingBrightness ||
-					menuItem == MenuRingHue ||
-					menuItem == MenuRingSaturation ||
-					menuItem == MenuRingValue ||
-					menuItem == MenuShowRing ||
-					menuItem == MenuRingOnOff ||
-					menuItem == MenuUseTwoDrops ||
-					menuItem == MenuShootDuration ||
-					menuItem == MenuDropTwoSize ||
-					menuItem == MenuCalibrateSoundLevel ||
-					menuItem == MenuCalibrateLightLevel ||
-					menuItem == MenuDebugMicrophone ||
-					menuItem == MenuDelayAfterSound ||
-					menuItem == MenuTestSolenoid ||
-					menuItem == MenuTestDropSize ||
-					menuItem == MenuDelayBetweenDrops ||
-					menuItem == MenuDelayBeforeFlash);
-		case soundTriggerFlash:
-		case soundShootCamera:
+							menuItem == MenuRingSections ||
+							menuItem == MenuRingLEDs ||
+							menuItem == MenuRingBrightness ||
+							menuItem == MenuRingHue ||
+							menuItem == MenuRingSaturation ||
+							menuItem == MenuRingValue ||
+							menuItem == MenuShowRing ||
+							menuItem == MenuRingOnOff ||
+							menuItem == MenuUseTwoDrops ||
+							menuItem == MenuShootDuration ||
+							menuItem == MenuDropTwoSize ||
+							menuItem == MenuCalibrateSoundLevel ||
+							menuItem == MenuCalibrateLightLevel ||
+							menuItem == MenuDebugMicrophone ||
+							menuItem == MenuDelayAfterSound ||
+							menuItem == MenuTestSolenoid ||
+							menuItem == MenuTestDropSize ||
+							menuItem == MenuDelayBetweenSequence ||
+							menuItem == MenuDelayBetweenDrops ||
+							menuItem == MenuDelayBeforeFlash);
+		case soundTriggersFlash:
+		case soundShootsCamera:
 			return (menuItem == MenuDelayBeforeDrops || 
 					menuItem == MenuRingSections ||
 					menuItem == MenuRingLEDs ||
@@ -276,7 +461,7 @@ bool MenuItemIsInvalid() {
 					menuItem == MenuTestDropSize ||
 					menuItem == MenuDelayBetweenDrops ||
 					menuItem == MenuDelayBeforeFlash);
-		case lightShootCamera:
+		case lightShootsCamera:
 			return (menuItem == MenuDelayBeforeDrops || 
 					menuItem == MenuDelayBeforeShooting ||
 					menuItem == MenuRingSections ||
@@ -339,6 +524,7 @@ bool MenuItemIsInvalid() {
 					menuItem == MenuRingOnOff ||
 					menuItem == MenuUseTwoDrops ||
 					menuItem == MenuDropTwoSize ||
+					menuItem == MenuDelayBetweenSequence ||
 					menuItem == MenuAlignLaser ||
 					menuItem == MenuDelayAfterLaser ||
 					menuItem == MenuCalibrateSoundLevel ||
@@ -355,6 +541,7 @@ bool MenuItemIsInvalid() {
 					menuItem == MenuRingBrightness ||
 					menuItem == MenuShowRing ||
 					menuItem == MenuUseTwoDrops ||
+					menuItem == MenuDelayBetweenSequence ||
 					menuItem == MenuDropTwoSize ||
 					menuItem == MenuAlignLaser ||
 					menuItem == MenuDelayAfterLaser ||
@@ -366,10 +553,29 @@ bool MenuItemIsInvalid() {
 					menuItem == MenuTestFlash ||
 					menuItem == MenuDelayBetweenDrops ||
 					menuItem == MenuDelayBeforeFlash);
+		case dropStream:
+			return (menuItem == MenuDelayAfterLaser || 
+							menuItem == MenuDelayAfterSound ||
+							menuItem == MenuShootDuration ||
+							menuItem == MenuUseTwoDrops ||
+							menuItem == MenuDropTwoSize ||
+							menuItem == MenuRingSections ||
+							menuItem == MenuRingLEDs ||
+							menuItem == MenuShowRing ||
+							menuItem == MenuTestRing ||
+							menuItem == MenuRingBrightness ||
+							menuItem == MenuRingHue ||
+							menuItem == MenuRingSaturation ||
+							menuItem == MenuRingValue ||
+							menuItem == MenuCalibrateSoundLevel ||
+							menuItem == MenuCalibrateLightLevel ||
+							menuItem == MenuDebugMicrophone ||
+							menuItem == MenuAlignLaser);
 		default:
 			return (menuItem == MenuDelayAfterLaser || 
 					menuItem == MenuDelayAfterSound ||
 					menuItem == MenuShootDuration ||
+					menuItem == MenuDelayBetweenSequence ||
 					menuItem == MenuRingSections ||
 					menuItem == MenuRingLEDs ||
 					menuItem == MenuShowRing ||
@@ -383,7 +589,7 @@ bool MenuItemIsInvalid() {
 					menuItem == MenuDebugMicrophone ||
 					menuItem == MenuAlignLaser);
 	}
-	return false;
+	return true;
 }
 
 void NextMenuItem(int menuDirection) {
@@ -402,7 +608,7 @@ void NextMenuItem(int menuDirection) {
 	menuItem = (MenuMode)currentMenuItem;
 
 	// do this after looping, in case the first or last one should not be active
-	if (MenuItemIsInvalid()) {
+	if (MenuItemIsValid() == false) {
 		NextMenuItem(menuDirection);
 	}
 }
@@ -511,9 +717,9 @@ void InitServer() {
 		data["useTwoDrops"] = cfg.useTwoDrops;
 		data["delayBeforeShooting"] = cfg.delayBeforeShooting;
 		data["delayBeforeDrops"] = cfg.delayBeforeDrops;
-		data["dropOneSize"] = cfg.dropOneSize;
+		data["dropOneSize"] = (int)cfg.dropOneSize;
 		data["delayBetweenDrops"] = cfg.delayBetweenDrops;
-		data["dropTwoSize"] = cfg.dropTwoSize;
+		data["dropTwoSize"] = (int)cfg.dropTwoSize;
 		data["delayBeforeFlash"] = cfg.delayBeforeFlash;
 		data["shootDuration"] = cfg.shootDuration;
 		data["delayAfterLaser"] = cfg.delayAfterLaser;
@@ -546,30 +752,30 @@ void InitServer() {
 					JsonDocument doc;
 					deserializeJson(doc, (char *)p->value().c_str());
 		
-					cfg.triggerMode          = (TriggerMode)(doc["triggerMode"]         | (int)cfg.triggerMode);
-					cfg.needleSize           = (NeedleSize)(doc["needleSize"]         | (int)cfg.needleSize);
-					cfg.useTwoDrops          = doc["useTwoDrops"]          | cfg.useTwoDrops;
-					cfg.delayBeforeShooting  = doc["delayBeforeShooting"]  | cfg.delayBeforeShooting;
-					cfg.delayBeforeDrops     = doc["delayBeforeDrops"]     | cfg.delayBeforeDrops;
-					cfg.dropOneSize          = doc["dropOneSize"]          | cfg.dropOneSize;
-					cfg.delayBetweenDrops    = doc["delayBetweenDrops"]    | cfg.delayBetweenDrops;
-					cfg.dropTwoSize          = doc["dropTwoSize"]          | cfg.dropTwoSize;
-					cfg.delayBeforeFlash     = doc["delayBeforeFlash"]     | cfg.delayBeforeFlash;
-					cfg.shootDuration        = doc["shootDuration"]        | cfg.shootDuration;
-					cfg.delayAfterLaser      = doc["delayAfterLaser"]      | cfg.delayAfterLaser;
-					cfg.delayAfterSound      = doc["delayAfterSound"]      | cfg.delayAfterSound;
-					cfg.delayAfterShooting   = doc["delayAfterShooting"]   | cfg.delayAfterShooting;
-					cfg.ringSections         = doc["ringSections"]         | cfg.ringSections;
-					cfg.ringLEDs             = doc["ringLEDs"]             | cfg.ringLEDs;
-					cfg.ringBrightness       = doc["ringBrightness"]       | cfg.ringBrightness;
-					cfg.pixelHue             = doc["pixelHue"]             | cfg.pixelHue;
-					cfg.pixelSaturation      = doc["pixelSaturation"]      | cfg.pixelSaturation;
-					cfg.pixelValue           = doc["pixelValue"]           | cfg.pixelValue;
-					cfg.enableExternalButton = doc["enableExternalButton"]  | cfg.enableExternalButton;
-					cfg.enableJoyCentreButton= doc["enableJoyCentreButton"] | cfg.enableJoyCentreButton;
-					cfg.joySetButtonRole     = doc["joySetButtonRole"]     | cfg.joySetButtonRole;
-					cfg.joyResetButtonRole   = doc["joyResetButtonRole"]   | cfg.joyResetButtonRole;
-					cfg.showRingWhileSetting = doc["showRingWhileSetting"]  | cfg.showRingWhileSetting;
+					cfg.triggerMode          = (TriggerMode)(doc["triggerMode"] | (int)cfg.triggerMode);
+					cfg.needleSize           = (NeedleSize)(doc["needleSize"]   | (int)cfg.needleSize);
+					cfg.useTwoDrops          = doc["useTwoDrops"]          			| cfg.useTwoDrops;
+					cfg.delayBeforeShooting  = doc["delayBeforeShooting"]  			| cfg.delayBeforeShooting;
+					cfg.delayBeforeDrops     = doc["delayBeforeDrops"]     			| cfg.delayBeforeDrops;
+					cfg.dropOneSize          = (DropSize)(doc["dropOneSize"]     | (int)cfg.dropOneSize);
+					cfg.dropTwoSize          = (DropSize)(doc["dropTwoSize"]     | (int)cfg.dropTwoSize);
+					cfg.delayBetweenDrops    = doc["delayBetweenDrops"]    			| cfg.delayBetweenDrops;
+					cfg.delayBeforeFlash     = doc["delayBeforeFlash"]     			| cfg.delayBeforeFlash;
+					cfg.shootDuration        = doc["shootDuration"]        			| cfg.shootDuration;
+					cfg.delayAfterLaser      = doc["delayAfterLaser"]      			| cfg.delayAfterLaser;
+					cfg.delayAfterSound      = doc["delayAfterSound"]      			| cfg.delayAfterSound;
+					cfg.delayAfterShooting   = doc["delayAfterShooting"]   			| cfg.delayAfterShooting;
+					cfg.ringSections         = doc["ringSections"]         			| cfg.ringSections;
+					cfg.ringLEDs             = doc["ringLEDs"]             			| cfg.ringLEDs;
+					cfg.ringBrightness       = doc["ringBrightness"]       			| cfg.ringBrightness;
+					cfg.pixelHue             = doc["pixelHue"]             			| cfg.pixelHue;
+					cfg.pixelSaturation      = doc["pixelSaturation"]      			| cfg.pixelSaturation;
+					cfg.pixelValue           = doc["pixelValue"]           			| cfg.pixelValue;
+					cfg.enableExternalButton = doc["enableExternalButton"]  		| cfg.enableExternalButton;
+					cfg.enableJoyCentreButton= doc["enableJoyCentreButton"] 		| cfg.enableJoyCentreButton;
+					cfg.joySetButtonRole     = doc["joySetButtonRole"]     			| cfg.joySetButtonRole;
+					cfg.joyResetButtonRole   = doc["joyResetButtonRole"]   			| cfg.joyResetButtonRole;
+					cfg.showRingWhileSetting = doc["showRingWhileSetting"]  		| cfg.showRingWhileSetting;
 		
 					SaveSettings();
 					updateScreen = true;
@@ -597,9 +803,9 @@ void InitConfig() {
 	cfg.useTwoDrops          = preferences.getBool ("twoDrops",    cfg.useTwoDrops);
 	cfg.delayBeforeShooting  = preferences.getUShort("dlyShoot",   cfg.delayBeforeShooting);
 	cfg.delayBeforeDrops     = preferences.getUShort("dlyDrops",   cfg.delayBeforeDrops);
-	cfg.dropOneSize          = preferences.getUShort("drop1Size",  cfg.dropOneSize);
+	cfg.dropOneSize          = (DropSize)preferences.getUChar("drop1Size",  (uint8_t)cfg.dropOneSize);
+	cfg.dropTwoSize          = (DropSize)preferences.getUChar("drop2Size",  (uint8_t)cfg.dropTwoSize);
 	cfg.delayBetweenDrops    = preferences.getUShort("dlyBtwnDrp", cfg.delayBetweenDrops);
-	cfg.dropTwoSize          = preferences.getUShort("drop2Size",  cfg.dropTwoSize);
 	cfg.delayBeforeFlash     = preferences.getUShort("dlyFlash",   cfg.delayBeforeFlash);
 	cfg.shootDuration        = preferences.getUShort("shootDur",   cfg.shootDuration);
 	cfg.delayAfterLaser      = preferences.getUShort("dlyLaser",   cfg.delayAfterLaser);
@@ -630,9 +836,9 @@ void SaveSettings() {
 	preferences.putBool  ("twoDrops",    cfg.useTwoDrops);
 	preferences.putUShort("dlyShoot",    cfg.delayBeforeShooting);
 	preferences.putUShort("dlyDrops",    cfg.delayBeforeDrops);
-	preferences.putUShort("drop1Size",   cfg.dropOneSize);
+	preferences.putUShort("drop1Size",   (uint8_t)cfg.dropOneSize);
 	preferences.putUShort("dlyBtwnDrp",  cfg.delayBetweenDrops);
-	preferences.putUShort("drop2Size",   cfg.dropTwoSize);
+	preferences.putUShort("drop2Size",   (uint8_t)cfg.dropTwoSize);
 	preferences.putUShort("dlyFlash",    cfg.delayBeforeFlash);
 	preferences.putUShort("shootDur",    cfg.shootDuration);
 	preferences.putUShort("dlyLaser",    cfg.delayAfterLaser);
@@ -681,18 +887,20 @@ void InitGPIO() {
 		
 	pinMode(JOY_MID_PIN, INPUT_PULLUP);
 	digitalWrite(JOY_MID_PIN, HIGH);
-		
-	pinMode(JOY_RST_PIN, INPUT_PULLUP);
-	digitalWrite(JOY_RST_PIN, HIGH);
 
-	pinMode(JOY_SET_PIN, INPUT_PULLUP);
-	digitalWrite(JOY_SET_PIN, HIGH);
+	// commented out because the physical switches are no longer accessible		
+	// pinMode(JOY_RST_PIN, INPUT_PULLUP);
+	// digitalWrite(JOY_RST_PIN, HIGH);
+
+	// pinMode(JOY_SET_PIN, INPUT_PULLUP);
+	// digitalWrite(JOY_SET_PIN, HIGH);
+
+	pinMode(BUTTON_PIN, INPUT_PULLUP);
+	digitalWrite(BUTTON_PIN, HIGH);
 
 	pinMode(LASER_DETECT_PIN, INPUT);
 	pinMode(LASER_EMIT_PIN, OUTPUT);
 	
-	pinMode(BUTTON_PIN, INPUT_PULLUP);
-	digitalWrite(BUTTON_PIN, HIGH);
 
 	pinMode(NEODATA_PIN, OUTPUT);
 	pinMode(ANALOG_PIN, INPUT);
@@ -751,32 +959,31 @@ void setup() {
 bool IsButtonPressed() {
 	bool pressed = false;
 
-	if (cfg.enableJoyCentreButton) {
-		int imidState = digitalRead(JOY_MID_PIN);
-		if (imidState == LOW) {
-			pressed = true;
-		}
-	}
-	if (cfg.joySetButtonRole == 1) {
-		int setState = digitalRead(JOY_SET_PIN);
-		if (setState == LOW) {
-			debugln("Joystick SET pin used");
-			pressed = true;
-		}
-	}
-	if (cfg.joyResetButtonRole == 1) {
-		int resetState = digitalRead(JOY_RST_PIN);
-		if (resetState == LOW) {
-			debugln("Joystick RESET pin used");
-			pressed = true;
-		}
-	}
-	if (cfg.enableExternalButton) {
-		int iButton = digitalRead(BUTTON_PIN);
-		if (iButton == LOW) {
-			debugln("External button used");
-			pressed = true;
-		}
+	// if (cfg.enableJoyCentreButton) {
+	// 	int imidState = digitalRead(JOY_MID_PIN);
+	// 	if (imidState == LOW) {
+	// 		pressed = true;
+	// 	}
+	// }
+	// if (cfg.joySetButtonRole == 1) {
+	// 	int setState = digitalRead(JOY_SET_PIN);
+	// 	if (setState == LOW) {
+	// 		debugln("Joystick SET pin used");
+	// 		pressed = true;
+	// 	}
+	// }
+	// if (cfg.joyResetButtonRole == 1) {
+	// 	int resetState = digitalRead(JOY_RST_PIN);
+	// 	if (resetState == LOW) {
+	// 		debugln("Joystick RESET pin used");
+	// 		pressed = true;
+	// 	}
+	// }
+
+	int iButton = digitalRead(BUTTON_PIN);
+	if (iButton == LOW) {
+		debugln("External button used");
+		pressed = true;
 	}
 	return pressed;
 }
@@ -790,99 +997,22 @@ void UpdateNumLEDs() {
 	}
 }
 
+void DrawMenuItem() {
 
-void loop() {
-
-	// first, handle updating the screen from the last rotary	use
-	if (updateScreen) {
-		updateScreen = false;
-
-		if (menuItem != MenuReady) {
-			String mn = String(menuItem);
-			if ((int)menuItem < 10) {
-				mn = "0" + mn;
-			}
-
-			String m = String("--- MENU  " + mn + " ---");
-			PrintToOLEDFullLine(0, m);
-			PrintToOLEDFullLine(2, menuTitles[menuItem]);
-		}
-		switch (menuItem) {
+			switch (menuItem) {
 			case MenuReady:
 				PrintToOLEDFullLine(0, F("DSLR TRIGGER 4.0"));
 				PrintToOLEDFullLine(2, F("READY"));
 				PrintToOLEDFullLine(6, F("  "));
 				break;
 			case MenuIPAddress:
-				if (connectedToWifi) {
-					PrintToOLEDFullLine(6, WiFi.localIP().toString());
-				} else {
-					PrintToOLEDFullLine(6, "disconnected");
-				}
+				PrintToOLEDFullLine(6, connectedToWifi ? WiFi.localIP().toString() : "disconnected");
 				break;
 			case MenuTriggerMode:
-				switch (cfg.triggerMode) {
-					case laserTriggerFlash:
-						PrintToOLEDFullLine(6, F("Laser - Flash   "));
-						break;
-					case laserShootCamera:
-						PrintToOLEDFullLine(6, F("Laser - Camera  "));
-						break;
-					case soundTriggerFlash:
-						PrintToOLEDFullLine(6, F("Sound - Flash   "));
-						break;
-					case soundShootCamera:
-						PrintToOLEDFullLine(6, F("Sound - Camera  "));
-						break;
-					case lightShootCamera:
-						PrintToOLEDFullLine(6, F("Light - Camera  "));
-						break;
-					case ringFlashWhite:
-						PrintToOLEDFullLine(6, F("Ring Flash Whi  "));
-						break;
-					case ringFlashHSV:
-						PrintToOLEDFullLine(6, F("Ring Flash HSV  "));
-						break;
-					case ringSectionWhite:
-						PrintToOLEDFullLine(6, F("Ring Section Whi"));
-						break;
-					case ringSectionHSV:
-						PrintToOLEDFullLine(6, F("Ring Section HSV"));
-						break;
-					case manual:
-						PrintToOLEDFullLine(6, F("Manual Camera   "));
-						break;
-					case buttonTrigger:
-						PrintToOLEDFullLine(6, F("Button          "));
-						break;
-					default:
-						PrintToOLEDFullLine(6, (int)cfg.triggerMode);
-						break;
-						
-				}
+				PrintToOLEDFullLine(6, triggerModes[cfg.triggerMode]);
 				break;
 			case MenuNeedleSize:
-				switch (cfg.needleSize) {
-					case fourteen:
-						PrintToOLEDFullLine(6, F("14G - Blue      "));
-						break;
-					case fifteen:
-						PrintToOLEDFullLine(6, F("15G - Purple    "));
-						break;
-					case eighteen:
-						PrintToOLEDFullLine(6, F("18G - Green     "));
-						break;
-					case twentyone:
-						PrintToOLEDFullLine(6, F("21G - Orange    "));
-						break;
-					case twentytwo:
-						PrintToOLEDFullLine(6, F("22G - Brown     "));
-						break;
-					default:
-						PrintToOLEDFullLine(6, (int)cfg.needleSize);
-						break;
-						
-				}
+				PrintToOLEDFullLine(6, needleSizes[cfg.needleSize]);
 				break;
 			case MenuUseTwoDrops:
 				PrintToOLEDFullLineYesNo(6, cfg.useTwoDrops);
@@ -893,32 +1023,12 @@ void loop() {
 			case MenuEnableJoyCentreButton:
 				PrintToOLEDFullLineOnOff(6, cfg.enableJoyCentreButton);
 				break;
-			case MenuJoySetButtonRole:
-				switch (cfg.joySetButtonRole) {
-					case 2:
-						PrintToOLEDFullLine(6, F("Save settings"));
-						break;
-					case 1:
-						PrintToOLEDFullLine(6, F("Init sequence"));
-						break;
-					case 0:
-						PrintToOLEDFullLine(6, F("None"));
-						break;
-				}
-				break;
-			case MenuJoyResetButtonRole:
-				switch (cfg.joyResetButtonRole) {
-					case 2:
-						PrintToOLEDFullLine(6, F("Save settings"));
-						break;
-					case 1:
-						PrintToOLEDFullLine(6, F("Init sequence"));
-						break;
-					case 0:
-						PrintToOLEDFullLine(6, F("None"));
-						break;
-				}
-				break;
+			// case MenuJoySetButtonRole:
+			// 	PrintToOLEDFullLine(6, buttonRoles[cfg.joySetButtonRole]);
+			// 	break;
+			// case MenuJoyResetButtonRole:
+			// 	PrintToOLEDFullLine(6, buttonRoles[cfg.joyResetButtonRole]);
+			// 	break;
 			case MenuRingHue:
 				PrintToOLEDFullLine(6, cfg.pixelHue);
 				break;
@@ -957,13 +1067,13 @@ void loop() {
 				PrintToOLEDFullLine(6, cfg.delayBeforeDrops, " ms");
 				break;
 			case MenuDropOneSize:
-				PrintToOLEDFullLine(6, cfg.dropOneSize, " ms");
+				PrintToOLEDFullLine(6, dropSizes[cfg.dropOneSize]);
+				break;
+			case MenuDropTwoSize:
+				PrintToOLEDFullLine(6, dropSizes[cfg.dropTwoSize]);
 				break;
 			case MenuDelayBetweenDrops:
 				PrintToOLEDFullLine(6, cfg.delayBetweenDrops, " ms");
-				break;
-			case MenuDropTwoSize:
-				PrintToOLEDFullLine(6, cfg.dropTwoSize, " ms");
 				break;
 			case MenuDelayBeforeFlash:
 				PrintToOLEDFullLine(6, cfg.delayBeforeFlash, " ms");
@@ -1011,6 +1121,27 @@ void loop() {
 				PrintToOLEDFullLine(6, (int)menuItem);
 				break;
 		}
+
+}
+
+void loop() {
+
+	// first, handle updating the screen from the last rotary	use
+	if (updateScreen) {
+		updateScreen = false;
+
+		if (menuItem != MenuReady) {
+			String mn = String(menuItem);
+			if ((int)menuItem < 10) {
+				mn = "0" + mn;
+			}
+
+			String m = String("--- MENU  " + mn + " ---");
+			PrintToOLEDFullLine(0, m);
+			PrintToOLEDFullLine(2, menuTitles[menuItem]);
+		}
+
+		DrawMenuItem();
 	}
 
 	// if we've used the joystick, there will be a delay that we want to
@@ -1025,8 +1156,9 @@ void loop() {
 	bool thisJoyDown = false;
 	bool thisJoyLeft = false;
 	bool thisJoyRight = false;
-	bool thisRstState = false;
-	bool thisSetState = false;
+	bool thisJoyCentre = false;
+	// bool thisRstState = false;
+	// bool thisSetState = false;
 
 	bool buttonPressed = IsButtonPressed();
 
@@ -1034,16 +1166,17 @@ void loop() {
 	int iJoyDown = digitalRead(JOY_DOWN_PIN);
 	int iJoyLeft = digitalRead(JOY_LEFT_PIN);
 	int iJoyRight = digitalRead(JOY_RIGHT_PIN);
+	int iJoyCentre = digitalRead(JOY_MID_PIN);
+	int irstState = digitalRead(JOY_RST_PIN);
+	int isetState = digitalRead(JOY_SET_PIN);
 
 	thisJoyUp = (iJoyUp == LOW);
 	thisJoyDown = (iJoyDown == LOW);
 	thisJoyLeft = (iJoyLeft == LOW);
 	thisJoyRight = (iJoyRight == LOW);
-
-	int irstState = digitalRead(JOY_RST_PIN);
-	thisRstState = (irstState == LOW);
-	int isetState = digitalRead(JOY_SET_PIN);
-	thisSetState = (isetState == LOW);
+	thisJoyCentre = (iJoyCentre == LOW);
+	// thisRstState = (irstState == LOW);
+	// thisSetState = (isetState == LOW);
 
 	delay(SEQUENCE_DELAY);
 
@@ -1171,13 +1304,13 @@ void loop() {
 				cfg.delayBeforeDrops = NormaliseIntVal16(cfg.delayBeforeDrops, 10, 0, 5000, false);
 				break;
 			case MenuDropOneSize:
-				cfg.dropOneSize = NormaliseIntVal16(cfg.dropOneSize, 1, 10, 300, false);
+				cfg.dropOneSize = (DropSize)NormaliseIntVal8((uint8_t)cfg.dropOneSize, 1, 0, 2, false);
+				break;
+			case MenuDropTwoSize:
+				cfg.dropTwoSize = (DropSize)NormaliseIntVal8((uint8_t)cfg.dropTwoSize, 1, 0, 2, false);
 				break;
 			case MenuDelayBetweenDrops:
 				cfg.delayBetweenDrops = NormaliseIntVal16(cfg.delayBetweenDrops, 1, 10, 2000, false);
-				break;
-			case MenuDropTwoSize:
-				cfg.dropTwoSize = NormaliseIntVal16(cfg.dropTwoSize, 1, 10, 300, false);
 				break;
 			case MenuDelayBeforeFlash:
 				cfg.delayBeforeFlash = NormaliseIntVal16(cfg.delayBeforeFlash, 1, 10, 2000, false);
@@ -1260,15 +1393,24 @@ void loop() {
 		if (buttonPressed || waitingToShoot) {
 			waitingToShoot = false;
 			RunSequence();
-		} else if ((thisRstState && cfg.joyResetButtonRole == 2) || (thisSetState && cfg.joySetButtonRole == 2)) {
+		// } else if ((thisRstState && cfg.joyResetButtonRole == 2) || (thisSetState && cfg.joySetButtonRole == 2)) {
+		} else if (thisJoyCentre) {
 			SaveSettings();
 			PrintToOLEDFullLine(6, "saved");
 			updateScreen = false;
-			thisRstState = false;
+			thisJoyCentre = false;
 		}
 		if (cameraTestIsRunning == false) {
 			Turn(camera,OFF);
 		}
+
+		if (dropStreamIsRunning) {
+			if (millis() - lastDropTime >= cfg.delayAfterShooting) {
+				lastDropTime = millis();
+				DoADrop();
+			}
+		}
+
 		Turn(focus,OFF);
 		Turn(laser,OFF);
 		Turn(flash,OFF);
@@ -1291,7 +1433,7 @@ void InitWire() {
 void InitOLED() {
 
 	u8x8.begin();
-    u8x8.setPowerSave(0);	
+  u8x8.setPowerSave(0);	
 	u8x8.setFont(u8x8_font_8x13B_1x2_r);
 	PrintToOLED(0, 0, F("DSLR TRIGGER 4.0"));
 }
@@ -1338,13 +1480,15 @@ void Turn(Device device, int onOff) {
 }
 
 void RunSequence() {
-	if (cfg.triggerMode == buttonTrigger) {
+	if (cfg.triggerMode == dropSequence) {
 		RunDropperSequence();
-	} else if (cfg.triggerMode == laserTriggerFlash || cfg.triggerMode == laserShootCamera) {
+	} else if (cfg.triggerMode == dropStream) {
+		ToggleDropperStream();
+	} else if (cfg.triggerMode == laserTriggersFlash || cfg.triggerMode == laserShootsCamera) {
 		RunLaserSequence();
-	} else if (cfg.triggerMode == soundTriggerFlash || cfg.triggerMode == soundShootCamera) {
+	} else if (cfg.triggerMode == soundTriggersFlash || cfg.triggerMode == soundShootsCamera) {
 		RunListenerSequence();
-	} else if (cfg.triggerMode == lightShootCamera) {
+	} else if (cfg.triggerMode == lightShootsCamera) {
 		RunWatcherSequence();
 	} else if (cfg.triggerMode == ringFlashWhite) {
 		whiteOnly = true;
@@ -1434,6 +1578,14 @@ void RunRingSequence() {
 	updateScreen = true;	
 }
 
+void DelayForDropSize(DropSize dropSize) {
+
+	int dropSizeInt = (int)dropSize;
+	int delayMS = dropDelays[dropSize];
+	delay(delayMS);
+
+}
+
 void RunDropperSequence() {
 
 	ClearScreen();						// turn the screen off when shooting
@@ -1444,7 +1596,7 @@ void RunDropperSequence() {
 	delay(cfg.delayBeforeDrops);		// wait before doing the first drop
 	Turn(solenoid,ON);
 
-	delay(cfg.dropOneSize);				// open the solenoid for the configured amount of time for the first drop
+	DelayForDropSize(cfg.dropOneSize);				// open the solenoid for the configured amount of time for the first drop
 	Turn(solenoid,OFF);
 
 	if (cfg.useTwoDrops) {
@@ -1452,7 +1604,7 @@ void RunDropperSequence() {
 		delay(cfg.delayBetweenDrops);	// wait for the next drop
 		Turn(solenoid,ON);				// open the solenoid for the configured amount of time for the second drop
 
-		delay(cfg.dropTwoSize);			
+		DelayForDropSize(cfg.dropTwoSize);			
 		Turn(solenoid,OFF);
 	}
 
@@ -1467,6 +1619,30 @@ void RunDropperSequence() {
 
 	delay(UI_DELAY);
 	updateScreen = true;
+}
+
+void ToggleDropperStream() {
+
+	dropStreamIsRunning = !dropStreamIsRunning;
+
+	if (dropStreamIsRunning) {
+		lastDropTime = 0;		// fire the first drop immediately
+		dropSequenceCount = 0;
+		ClearScreen();
+	} else {
+		Turn(solenoid, OFF);	// ensure solenoid is off when stream stops
+		updateScreen = true;
+	}
+}
+
+void DoADrop() {
+
+	Turn(solenoid,ON);
+	DelayForDropSize(cfg.dropOneSize);				// open the solenoid for the configured amount of time for the first drop
+	Turn(solenoid,OFF);
+	dropSequenceCount ++;
+	PrintToOLEDFullLineX(6, dropSequenceCount, F("Drops: "));
+
 }
 
 void RunLaserSequence() {
@@ -1507,7 +1683,7 @@ void RunLaserSequence() {
 
 	ClearScreen();					// turn the screen off when shooting
 
-	if (cfg.triggerMode == laserTriggerFlash) {
+	if (cfg.triggerMode == laserTriggersFlash) {
 		Turn(camera,ON);
 	}
 
@@ -1537,7 +1713,7 @@ void RunLaserSequence() {
 		delay(cfg.delayAfterLaser);											// wait the flash delay time to trigger flash
 	}
 
-	if (cfg.triggerMode == laserTriggerFlash) {
+	if (cfg.triggerMode == laserTriggersFlash) {
 
 		Turn(flash,ON);
 		delay(FLASH_DURATION);											// keep flash trigger pin high long enough to trigger flash
@@ -1672,7 +1848,7 @@ void RunListenerSequence() {
 
 	ClearScreen();					// turn the screen off when shooting
 
-	if (cfg.triggerMode == soundTriggerFlash) {
+	if (cfg.triggerMode == soundTriggersFlash) {
 		Turn(camera,ON);
 	}
 
@@ -1700,7 +1876,7 @@ void RunListenerSequence() {
 		delay(cfg.delayAfterSound);											// wait the flash delay time to trigger flash
 	}
 	
-	if (cfg.triggerMode == soundTriggerFlash) {
+	if (cfg.triggerMode == soundTriggersFlash) {
 
 		Turn(flash,ON);
 		delay(FLASH_DURATION);											// keep flash trigger pin high long enough to trigger flash
@@ -1799,7 +1975,7 @@ void TestDropSize() {
 	dropTestIsRunning = true;
 	Turn(solenoid, ON);
 
-	delay(cfg.dropOneSize);				// open the solenoid for the configured amount of time for the first drop
+	DelayForDropSize(cfg.dropOneSize);				// open the solenoid for the configured amount of time for the first drop
 	Turn(solenoid, OFF);
 
 	if (cfg.useTwoDrops) {
@@ -1807,7 +1983,7 @@ void TestDropSize() {
 		delay(cfg.delayBetweenDrops);	// wait for the next drop
 		Turn(solenoid, ON);				// open the solenoid for the configured amount of time for the second drop
 
-		delay(cfg.dropTwoSize);			
+		DelayForDropSize(cfg.dropTwoSize);			
 		Turn(solenoid, OFF);
 	}
 	dropTestIsRunning = false;
