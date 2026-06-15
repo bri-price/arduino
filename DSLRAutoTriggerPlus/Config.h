@@ -4,8 +4,8 @@ typedef struct {
 	bool useTwoDrops = false;
 	uint16_t delayBeforeShooting = 1000;
 	uint16_t delayBeforeDrops = 100;
-	uint16_t delayBetweenDrops = 100;
-	uint16_t delayBetweenSequence = 1000;
+	uint16_t delayBetweenDropSequence = 100;
+	uint16_t delayBetweenDropStream = 1000;
 	uint16_t delayBeforeFlash = 300;
 	uint16_t shootDuration = 2000;
 	uint16_t delayAfterLaser = 50;
@@ -14,6 +14,7 @@ typedef struct {
 	uint8_t lastWifiNum = 0;
 	uint8_t ringSections = 5;
 	uint8_t ringLEDs = 0;	// 0 = all
+	uint8_t ringTotalLEDs = 60;	// 0 = all
 	uint8_t ringBrightness = 3;
 	uint8_t pixelHue = 0;
 	uint8_t pixelSaturation = 255;

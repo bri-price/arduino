@@ -1,4 +1,4 @@
-Adafruit_NeoPixel pixels(NUMPIXELS, NEODATA_PIN, NEO_GRB + NEO_KHZ800);
+Adafruit_NeoPixel pixels(60, NEODATA_PIN, NEO_GRB + NEO_KHZ800);
 Preferences preferences;
 
 // OLED uses standard pins for SCL and SDA
@@ -11,9 +11,11 @@ AsyncWebServer server(80);
 CONFIGURATION cfg;
 
 // run time values
-bool joystickRight = true;
 bool lastJoyLeft = false;
 bool lastJoyRight = false;
+bool lastJoyCentre = false;
+bool lastButtonPressed = false;
+
 MenuMode menuItem = MenuReady;
 
 bool updateScreen = true;
@@ -23,6 +25,7 @@ int	sidewaysDelay = 501;
 int	dropSequenceCount = 0;
 double accelerationFactor = 1.3;
 bool cameraTestIsRunning = false;
+bool buttonTestIsRunning = false;
 bool dropTestIsRunning = false;
 bool dropStreamIsRunning = false;
 unsigned long lastDropTime = 0;
@@ -50,3 +53,5 @@ int maxLEDs = 0;
 
 uint32_t pixelColour = 0;
 bool whiteOnly = true;
+uint32_t holdStartTime = 0;
+uint32_t nextRepeatTime = 0;
