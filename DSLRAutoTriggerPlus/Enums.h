@@ -32,8 +32,55 @@ enum NeedleSize {
 	twentytwo
 };
 
-enum DropSize {
+enum class DropSize {
 	small,
 	medium,
 	large
 };
+
+enum class FontSize {
+	small,
+	medium,
+	large
+};
+
+enum MenuMode {
+	MenuReady,
+	MenuTriggerMode,
+	MenuDelayBeforeShooting,
+	MenuDelayBeforeDrops,
+	MenuNeedleSize,
+	MenuDropOneSize,
+	MenuUseTwoDrops,
+	MenuDropTwoSize,
+	MenuDelayBetweenDropSequence,
+	MenuDelayBetweenDropStream,
+	MenuDelayBeforeFlash,
+	MenuDelayAfterLaser,
+	MenuAlignLaser,
+	MenuDelayAfterSound,
+	MenuCalibrateSoundLevel,
+	MenuCalibrateLightLevel,
+	MenuShootDuration,
+	MenuDelayAfterShooting,
+	MenuRingSections,
+	MenuRingTotalLEDs,
+	MenuRingLEDs,
+	MenuRingBrightness,
+	MenuRingHue,
+	MenuRingSaturation,
+	MenuRingValue,
+	MenuShowRing,
+	MenuRingOnOff,
+	MenuTestRing,
+	MenuTestCamera,
+	MenuTestButton,
+	MenuTestFlash,
+	MenuTestDropSize,
+	MenuTestSolenoid,
+	MenuTestMicrophone,
+	MenuSaveSettings,
+	MenuIPAddress,
+	MenuLastItem
+};
+
