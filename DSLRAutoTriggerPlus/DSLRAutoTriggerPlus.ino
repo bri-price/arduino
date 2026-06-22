@@ -113,6 +113,7 @@ Configuration options are as follows:
 #include <Wire.h>
 #include <Adafruit_NeoPixel.h>
 #include <LittleFS.h>
+#include <ArduinoOTA.h>
 #include "Secrets.h"
 #include "Enums.h"
 #include "Menu.h"
@@ -121,15 +122,18 @@ Configuration options are as follows:
 #include "Defines.h"
 #include "Variables.h"
 #include "Constants.h"
+#include "Battery.h"
+#include "Prototypes.h"
 
 bool InitLittleFS() {
+	PrintCharsToOLED(7, "File System Init", FontSize::small);
   if(!LittleFS.begin(true)){
     debugln("An Error has occurred while mounting LittleFS");
-		PrintToOLEDFullLine(6, F("File System FAIL"));
+		PrintCharsToOLED(8, "File System FAIL", FontSize::small);
 		delay(UI_LONG_DELAY);
     return false;
   }
-	PrintToOLEDFullLine(6, F("File System OK"));
+	PrintCharsToOLED(8, "File System OK", FontSize::small);
 	delay(UI_LONG_DELAY);
   return true;
 }
@@ -202,7 +206,7 @@ bool InitWifiSSID(char *ssid, char *pass) {
 
 	int attempts = 0;
 
-	PrintToOLEDFullLine(4, ssid);
+	PrintStringToOLED(3, ssid, FontSize::small);
 	WiFi.mode(WIFI_OFF);
 	delay(UI_DELAY);
 	WiFi.mode(WIFI_STA);
@@ -213,20 +217,20 @@ bool InitWifiSSID(char *ssid, char *pass) {
 	// wait for up to 10 seconds to get connected
 	while (WiFi.status() != WL_CONNECTED && attempts < 8) {
 		delay(WIFI_DELAY);
-		PrintToOLED(attempts, 6, ".");
+		PrintToOLEDPosition(attempts, 4, ".", FontSize::small);
 		attempts = attempts + 1;
 	}
 
 	if (WiFi.status() != WL_CONNECTED) {
-		PrintToOLEDFullLine(6, F("failed"));
+		PrintStringToOLED(4, F("failed"), FontSize::small);
 		return false;
 	}
 
 	randomSeed(micros());
 
-	PrintToOLEDFullLine(6, F("OK"));
+	PrintStringToOLED(4, F("OK"), FontSize::small);
 	delay(UI_LONG_DELAY);
-	PrintToOLEDFullLine(6, WiFi.localIP().toString());
+	PrintStringToOLED(4, WiFi.localIP().toString(), FontSize::small);
 	delay(UI_LONG_DELAY);
 	connectedToWifi = true;
 	return true;
@@ -242,6 +246,7 @@ bool MenuItemIsValid() {
 
 	// first let's handle the common ones
 	switch (menuItem) {
+		case MenuReady:
 		case MenuTriggerMode:
 		case MenuDelayBeforeFlash:
 		case MenuTestSolenoid:
@@ -379,7 +384,7 @@ void HandleCors(AsyncWebServerResponse *response) {
 
 void InitServer() {
 	
-	PrintToOLED(0, 2, F("  Init server   "));
+	PrintStringToOLED(5, F("Init server"), FontSize::small);
 
 	server.on("/", HTTP_GET, [] (AsyncWebServerRequest *request) {
 		request->send(LittleFS, "/index.html", "text/html");
@@ -411,7 +416,7 @@ void InitServer() {
 		response->addHeader("Access-Control-Allow-Origin", "*");
 		request->send(response);
 		waitingToTestCamera = true;
-		PrintToOLEDFullLine(6, "API: test camera");
+		PrintStringToOLED(4, "API: test camera");
 	});
 
 	server.on("/test/flash", HTTP_POST, [] (AsyncWebServerRequest *request) {
@@ -419,7 +424,7 @@ void InitServer() {
 		response->addHeader("Access-Control-Allow-Origin", "*");
 		request->send(response);
 		waitingToTestFlash = true;
-		PrintToOLEDFullLine(6, "API: test flash ");
+		PrintStringToOLED(4, "API: test flash ");
 	});
 	
 	server.on("/test/solenoid", HTTP_POST, [] (AsyncWebServerRequest *request) {
@@ -427,7 +432,7 @@ void InitServer() {
 		response->addHeader("Access-Control-Allow-Origin", "*");
 		request->send(response);
 		waitingToTestSolenoid = true;
-		PrintToOLEDFullLine(6, "API: test sol   ");
+		PrintStringToOLED(4, "API: test sol   ");
 	});
 
 	server.on("/test/drop", HTTP_POST, [] (AsyncWebServerRequest *request) {
@@ -553,7 +558,7 @@ void InitServer() {
 		request->send(response);
 	});
 
-	PrintToOLED(0, 4, F("Starting server "));
+	PrintStringToOLED(6, F("Starting server "), FontSize::small);
 	server.begin();
 }
 
@@ -664,12 +669,22 @@ void InitGPIO() {
 
 	pinMode(LASER_DETECT_PIN, INPUT);
 	pinMode(LASER_EMIT_PIN, OUTPUT);
-	
+
+	pinMode(BATTERY_PIN, INPUT);	
+	analogReadResolution(12);
 
 	pinMode(NEODATA_PIN, OUTPUT);
 	pinMode(ANALOG_PIN, INPUT);
 	
 	Turn(laser,OFF);
+}
+
+void ReadBatteryLevel() {
+
+	batteryReading = analogRead(BATTERY_PIN);
+	float adcVoltage = (batteryReading / 4095.0) * 3.3;  // assuming 12-bit ADC and 3.3 V reference
+	batteryVoltage = adcVoltage * MAX_BATTERY_READING;
+	batteryPercent = GetBatteryPercent(batteryVoltage);
 }
 
 void InitSerial() {
@@ -685,7 +700,7 @@ void InitWifi() {
 	bool wifiConnected = false;
 	int attempts = 0;
 
-	PrintToOLED(0, 2, F("   Init Wifi    "));
+	PrintStringToOLED(2, F("Init Wifi"), FontSize::small);
 	while (!wifiConnected) {
 
 		wifiConnected = InitWifiSSID(ssid[wifiNum],password[wifiNum]);
@@ -706,7 +721,6 @@ void InitWifi() {
 
 void setup() {
 
-	debugln("InitSerial");
 	InitSerial();
 	debugln("InitConfig");
 	InitConfig();
@@ -724,23 +738,31 @@ void setup() {
 	InitLittleFS();
 	debugln("InitMenu");
 	InitMenu();
-	
 	delay(UI_LONG_DELAY);
 	debugln("ResetOLED");
 	ResetOLED();
 	debugln("Done Setup");
+
+	ArduinoOTA
+  .onStart([]() {
+		u8x8.clear();
+		PrintStringToOLED(2, F("OTA Update"));
+  })
+  .onProgress([](unsigned int progress, unsigned int total) {
+
+		char buf[16];
+		int percent = (progress * 100) / total;
+		PrintIntStringToOLED(3, percent, "%");
+  })
+  .onEnd([]() {
+		PrintStringToOLED(3, "Complete");
+  })
+  .onError([](ota_error_t error) {
+		PrintStringToOLED(3, "Failed");
+  });
+	ArduinoOTA.setHostname("DSLRTrigger");
+  ArduinoOTA.begin();
 }
-
-// bool IsButtonPressed() {
-// 	bool pressed = false;
-
-// 	int iButton = digitalRead(BUTTON_PIN);
-// 	if (iButton == LOW) {
-// 		debugln("External button used");
-// 		pressed = true;
-// 	}
-// 	return pressed;
-// }
 
 bool IsButtonPressed() {
 	int iButton = digitalRead(BUTTON_PIN);
@@ -758,123 +780,138 @@ void UpdateNumLEDs() {
 
 void DrawMenuItem() {
 
-			switch (menuItem) {
-			case MenuReady:
-				PrintToOLEDFullLine(0, F("DSLR TRIGGER 4.0"));
-				PrintToOLEDFullLine(2, F("READY"));
-				PrintToOLEDFullLine(6, F("  "));
-				break;
-			case MenuIPAddress:
-				PrintToOLEDFullLine(6, connectedToWifi ? WiFi.localIP().toString() : "disconnected");
-				break;
-			case MenuTriggerMode:
-				PrintToOLEDFullLine(6, triggerModes[cfg.triggerMode]);
-				break;
-			case MenuNeedleSize:
-				PrintToOLEDFullLine(6, needleSizes[cfg.needleSize]);
-				break;
-			case MenuUseTwoDrops:
-				PrintToOLEDFullLineYesNo(6, cfg.useTwoDrops);
-				break;
-			case MenuRingHue:
-				PrintToOLEDFullLine(6, cfg.pixelHue);
-				break;
-			case MenuRingSaturation:
-				PrintToOLEDFullLine(6, cfg.pixelSaturation);
-				break;
-			case MenuRingValue:
-				PrintToOLEDFullLine(6, cfg.pixelValue);
-				break;
-			case MenuShowRing:
-				PrintToOLEDFullLineYesNo(6, cfg.showRingWhileSetting);
-				break;
-			case MenuRingOnOff:
-				PrintToOLEDFullLineYesNo(6, ringOnOff);
-				break;
-			case MenuRingBrightness:
-				PrintToOLEDFullLineX(6, cfg.ringBrightness, "Level ");
-				break;
-			case MenuRingSections:
-				PrintToOLEDFullLine(6, ringSectionVals[cfg.ringSections]);
-				break;
-			case MenuRingLEDs:
-				if (cfg.ringLEDs == 0) {
-					PrintToOLEDFullLineX(6, cfg.ringLEDs, "All: ");
-				} else {
-					PrintToOLEDFullLine(6, cfg.ringLEDs);
-				}
-				break;
-			case MenuDelayBeforeShooting:
-				PrintToOLEDFullLine(6, cfg.delayBeforeShooting, " ms");
-				break;
-			case MenuShootDuration:
-				PrintToOLEDFullLine(6, cfg.shootDuration, " ms");
-				break;
-			case MenuDelayBeforeDrops:
-				PrintToOLEDFullLine(6, cfg.delayBeforeDrops, " ms");
-				break;
-			case MenuDropOneSize:
-				PrintToOLEDFullLine(6, dropSizes[cfg.dropOneSize]);
-				break;
-			case MenuDropTwoSize:
-				PrintToOLEDFullLine(6, dropSizes[cfg.dropTwoSize]);
-				break;
-			case MenuDelayBetweenDropSequence:
-				PrintToOLEDFullLine(6, cfg.delayBetweenDropSequence, " ms");
-				break;
-			case MenuDelayBetweenDropStream:
-				PrintToOLEDFullLine(6, cfg.delayBetweenDropStream, " ms");
-				break;
-			case MenuDelayBeforeFlash:
-				PrintToOLEDFullLine(6, cfg.delayBeforeFlash, " ms");
-				break;
-			case MenuDelayAfterLaser:
-				PrintToOLEDFullLine(6, cfg.delayAfterLaser, " ms");
-				break;
-			case MenuDelayAfterSound:
-				PrintToOLEDFullLine(6, cfg.delayAfterSound, " ms");
-				break;
-			case MenuDelayAfterShooting:
-				PrintToOLEDFullLine(6, cfg.delayAfterShooting, " ms");
-				break;
-			case MenuAlignLaser:
-				PrintToOLEDFullLine(6, " ");
-				break;
-			case MenuCalibrateLightLevel:
-				PrintToOLEDFullLine(6, " ");
-				break;
-			case MenuCalibrateSoundLevel:
-				PrintToOLEDFullLine(6, " ");
-				break;
-			case MenuTestMicrophone:
-				PrintToOLEDFullLine(6, " ");
-				break;
-			case MenuSaveSettings:
-				PrintToOLEDFullLine(6, " ");
-				break;
-			case MenuTestCamera:
-				PrintToOLEDFullLineOnOff(6, cameraTestIsRunning);
-				break;
-			case MenuTestFlash:
-				PrintToOLEDFullLine(6, " ");
-				break;
-			case MenuTestRing:
-				PrintToOLEDFullLineOnOff(6, ringTestIsRunning || ringSectionTestIsRunning);
-				break;
-			case MenuTestButton:
-				PrintToOLEDFullLineOnOff(6, buttonTestIsRunning);
-				break;
-			case MenuTestSolenoid:
-				PrintToOLEDFullLineOnOff(6, solenoidTestIsRunning);
-				break;
-			case MenuTestDropSize:
-				PrintToOLEDFullLineOnOff(6, dropTestIsRunning);
-				break;
-			default:
-				PrintToOLEDFullLine(6, (int)menuItem);
-				break;
-		}
+	char batteryString[17];  // 16 characters + null terminator
 
+	switch (menuItem) {
+		case MenuReady:
+			PrintStringToOLED(1, F("AUTO CAM 1.2"), FontSize::small);
+			PrintStringToOLED(2, F("READY"));
+			PrintStringToOLED(3, F(""));
+
+			ReadBatteryLevel();
+
+			snprintf(
+					batteryString,
+					sizeof(batteryString),
+					"%5.3fV  %3d%%",
+					batteryVoltage,
+					batteryPercent
+			);
+			PrintStringToOLED(7, "", FontSize::small);
+			PrintStringToOLED(8, batteryString, FontSize::small);
+
+			break;
+				
+		case MenuIPAddress:
+			PrintStringToOLED(3, connectedToWifi ? WiFi.localIP().toString() : "disconnected");
+			break;
+		case MenuTriggerMode:
+			PrintStringToOLED(3, triggerModes[cfg.triggerMode]);
+			break;
+		case MenuNeedleSize:
+			PrintStringToOLED(3, needleSizes[cfg.needleSize]);
+			break;
+		case MenuUseTwoDrops:
+			PrintYesNoToOLED(3, cfg.useTwoDrops);
+			break;
+		case MenuRingHue:
+			PrintIntToOLED(3, cfg.pixelHue);
+			break;
+		case MenuRingSaturation:
+			PrintIntToOLED(3, cfg.pixelSaturation);
+			break;
+		case MenuRingValue:
+			PrintIntToOLED(3, cfg.pixelValue);
+			break;
+		case MenuShowRing:
+			PrintYesNoToOLED(3, cfg.showRingWhileSetting);
+			break;
+		case MenuRingOnOff:
+			PrintYesNoToOLED(3, ringOnOff);
+			break;
+		case MenuRingBrightness:
+			PrintStringIntToOLED(3, "Level ", cfg.ringBrightness);
+			break;
+		case MenuRingSections:
+			PrintIntToOLED(3, ringSectionVals[cfg.ringSections]);
+			break;
+		case MenuRingLEDs:
+			if (cfg.ringLEDs == 0) {
+				PrintStringIntToOLED(3, "All: ", cfg.ringLEDs);
+			} else {
+				PrintIntToOLED(3, cfg.ringLEDs);
+			}
+			break;
+		case MenuDelayBeforeShooting:
+			PrintIntStringToOLED(3, cfg.delayBeforeShooting, " ms");
+			break;
+		case MenuShootDuration:
+			PrintIntStringToOLED(3, cfg.shootDuration, " ms");
+			break;
+		case MenuDelayBeforeDrops:
+			PrintIntStringToOLED(3, cfg.delayBeforeDrops, " ms");
+			break;
+		case MenuDropOneSize:
+			PrintStringToOLED(3, dropSizes[(int)cfg.dropOneSize]);
+			break;
+		case MenuDropTwoSize:
+			PrintStringToOLED(3, dropSizes[(int)cfg.dropTwoSize]);
+			break;
+		case MenuDelayBetweenDropSequence:
+			PrintIntStringToOLED(3, cfg.delayBetweenDropSequence, " ms");
+			break;
+		case MenuDelayBetweenDropStream:
+			PrintIntStringToOLED(3, cfg.delayBetweenDropStream, " ms");
+			break;
+		case MenuDelayBeforeFlash:
+			PrintIntStringToOLED(3, cfg.delayBeforeFlash, " ms");
+			break;
+		case MenuDelayAfterLaser:
+			PrintIntStringToOLED(3, cfg.delayAfterLaser, " ms");
+			break;
+		case MenuDelayAfterSound:
+			PrintIntStringToOLED(3, cfg.delayAfterSound, " ms");
+			break;
+		case MenuDelayAfterShooting:
+			PrintIntStringToOLED(3, cfg.delayAfterShooting, " ms");
+			break;
+		case MenuAlignLaser:
+			PrintStringToOLED(3, " ");
+			break;
+		case MenuCalibrateLightLevel:
+			PrintStringToOLED(3, " ");
+			break;
+		case MenuCalibrateSoundLevel:
+			PrintStringToOLED(3, " ");
+			break;
+		case MenuTestMicrophone:
+			PrintStringToOLED(3, " ");
+			break;
+		case MenuSaveSettings:
+			PrintStringToOLED(3, " ");
+			break;
+		case MenuTestCamera:
+			PrintOnOffToOLED(3, cameraTestIsRunning);
+			break;
+		case MenuTestFlash:
+			PrintStringToOLED(3, " ");
+			break;
+		case MenuTestRing:
+			PrintOnOffToOLED(3, ringTestIsRunning || ringSectionTestIsRunning);
+			break;
+		case MenuTestButton:
+			PrintOnOffToOLED(3, buttonTestIsRunning);
+			break;
+		case MenuTestSolenoid:
+			PrintOnOffToOLED(3, solenoidTestIsRunning);
+			break;
+		case MenuTestDropSize:
+			PrintOnOffToOLED(3, dropTestIsRunning);
+			break;
+		default:
+			PrintIntToOLED(3, (int)menuItem);
+			break;
+	}
 }
 
 void UpdateCurrentConfigValue(int direction) {
@@ -981,7 +1018,7 @@ void UpdateCurrentConfigValue(int direction) {
 				break;
 			case MenuSaveSettings:
 				SaveSettings();
-				PrintToOLEDFullLine(6, "saved");
+				PrintStringToOLED(3, "saved");
 				updateScreen = false;
 				break;
 			case MenuTestCamera:
@@ -1008,6 +1045,7 @@ void UpdateCurrentConfigValue(int direction) {
 
 void loop() {
 
+	ArduinoOTA.handle();
 	// first, handle updating the screen from the last rotary	use
 	if (updateScreen) {
 		updateScreen = false;
@@ -1019,8 +1057,8 @@ void loop() {
 			}
 
 			String m = String("--- MENU  " + mn + " ---");
-			PrintToOLEDFullLine(0, m);
-			PrintToOLEDFullLine(2, menuTitles[menuItem]);
+			PrintStringToOLED(1, m, FontSize::small);
+			PrintStringToOLED(2, menuTitles[menuItem]);
 		}
 
 		DrawMenuItem();
@@ -1034,35 +1072,16 @@ void loop() {
 		delayVal = 0;
 	}
 
-	bool thisJoyUp = false;
-	bool thisJoyDown = false;
-	bool thisJoyLeft = false;
-	bool thisJoyRight = false;
-	bool thisJoyCentre = false;
-	bool buttonPressed = false;
+	bool joystickUp = (digitalRead(JOY_UP_PIN) == LOW);
+	bool joystickDown = (digitalRead(JOY_DOWN_PIN) == LOW);
+	bool joystickLeft = (digitalRead(JOY_LEFT_PIN) == LOW);
+	bool joystickRight = (digitalRead(JOY_RIGHT_PIN) == LOW);
+	bool joystickCentre = (digitalRead(JOY_MID_PIN) == LOW);
+	bool buttonPressed = (digitalRead(BUTTON_PIN) == LOW);
 
-	bool buttonTestIsRunning = (menuItem == MenuTestButton);
-	
-	int iJoyUp = digitalRead(JOY_UP_PIN);
-	int iJoyDown = digitalRead(JOY_DOWN_PIN);
-	int iJoyLeft = digitalRead(JOY_LEFT_PIN);
-	int iJoyRight = digitalRead(JOY_RIGHT_PIN);
-	int iJoyCentre = digitalRead(JOY_MID_PIN);
-	buttonPressed = IsButtonPressed();
-
-	thisJoyUp = (iJoyUp == LOW);
-	thisJoyDown = (iJoyDown == LOW);
-	thisJoyLeft = (iJoyLeft == LOW);
-	thisJoyRight = (iJoyRight == LOW);
-	thisJoyCentre = (iJoyCentre == LOW);
-
-	if (buttonTestIsRunning)
-	{
-		if (buttonPressed != lastButtonPressed)
-			PrintToOLEDFullLineOnOff(6, buttonPressed);
+	if (menuItem == MenuTestButton && buttonPressed != lastButtonPressed) { 
+			PrintOnOffToOLED(3, buttonPressed);
 	}
-
-	// delay(SEQUENCE_DELAY);
 
 	if (waitingToTestCamera) {
 		waitingToTestCamera = false;
@@ -1093,20 +1112,32 @@ void loop() {
 		TestRingSection();
 	}
 
-	if (thisJoyLeft || thisJoyRight) {
+	if (screenInPowerSave) {
+		if (joystickLeft || joystickRight || joystickUp || joystickDown || joystickCentre) {
+			joystickLeft = false;
+			joystickRight = false;
+			joystickUp = false;
+			joystickDown = false;
+			joystickCentre = false;
+			TurnOLEDPowerSaveOff();
+			sleepTime = millis() + SLEEP_TIME;
+		}
+	}
+
+	if (joystickLeft || joystickRight) {
 
 		// if the joystick has moved sideways, we change the setting value
 		// also, the screen will need to be updated
 		updateScreen = true;					
-		if (thisJoyLeft != lastJoyLeft || thisJoyRight != lastJoyRight) {
+		if (joystickLeft != lastJoyLeft || joystickRight != lastJoyRight) {
 			// the joystick has changed, so use the initial values
 			holdStartTime = millis();
 			nextRepeatTime = millis() + INITIAL_DELAY;
-			UpdateCurrentConfigValue(thisJoyRight ? 1 : -1);
+			UpdateCurrentConfigValue(joystickRight ? 1 : -1);
 		} else {
 			if (millis() >= nextRepeatTime)
 			{
-				UpdateCurrentConfigValue(thisJoyRight ? 1 : -1);
+				UpdateCurrentConfigValue(joystickRight ? 1 : -1);
 
 				uint32_t heldFor = millis() - holdStartTime;
 				if (heldFor >= ACCEL_TIME)
@@ -1115,12 +1146,13 @@ void loop() {
 					nextRepeatTime = millis() + SLOW_REPEAT;
 			}
 		}
-	} else if (thisJoyUp || thisJoyDown) {
-
+		sleepTime = millis() + SLEEP_TIME;
+	} else if (joystickUp || joystickDown) {
 
 		updateScreen = true;
+		sleepTime = millis() + SLEEP_TIME;
 
-		NextMenuItem(thisJoyUp ? -1 : 1);
+		NextMenuItem(joystickUp ? -1 : 1);
 		delayVal = downwardsDelay;
 
 		cameraTestIsRunning = false;
@@ -1141,12 +1173,12 @@ void loop() {
 		sidewaysDelay = MAXSIDEWAYSDELAY;
 		accelerationFactor = 1;
 		// check if the joystick button has been pressed, to initiate the process
-		if ((buttonPressed && !buttonTestIsRunning) || waitingToShoot) {
+		if ((buttonPressed && !lastButtonPressed && menuItem != MenuTestButton) || waitingToShoot) {
 			waitingToShoot = false;
 			RunSequence();
-		} else if (thisJoyCentre && !lastJoyCentre) {
+		} else if (joystickCentre && !lastJoyCentre) {
 			SaveSettings();
-			PrintToOLEDFullLine(6, "saved");
+			PrintStringToOLED(3, F("saved"));
 			updateScreen = false;
 		}
 
@@ -1157,6 +1189,7 @@ void loop() {
 		if (dropStreamIsRunning) {
 			if (millis() - lastDropTime >= cfg.delayBetweenDropStream) {
 				lastDropTime = millis();
+				sleepTime = millis() + SLEEP_TIME;	// don't sleep if streaming
 				DoADrop();
 			}
 		}
@@ -1173,15 +1206,20 @@ void loop() {
 			Turn(ringflash, OFF);
 		}
 
-		if (thisJoyLeft == false && thisJoyRight == false  && nextRepeatTime != 0) {
+		if (joystickLeft == false && joystickRight == false  && nextRepeatTime != 0) {
 			holdStartTime = 0;
 			nextRepeatTime = 0;
 			debugln("reset repeat time");
 		}
+
+		if (millis() >= sleepTime && screenInPowerSave == false) {
+			TurnOLEDPowerSaveOn();
+		}
+
 	}
-	lastJoyLeft = thisJoyLeft;
-	lastJoyRight = thisJoyRight;
-	lastJoyCentre = thisJoyCentre;
+	lastJoyLeft = joystickLeft;
+	lastJoyRight = joystickRight;
+	lastJoyCentre = joystickCentre;
 	lastButtonPressed = buttonPressed;
 }
 
@@ -1194,18 +1232,31 @@ void InitOLED() {
 
 	u8x8.begin();
   u8x8.setPowerSave(0);	
-	u8x8.setFont(u8x8_font_8x13B_1x2_r);
-	PrintToOLED(0, 0, F("DSLR TRIGGER 4.0"));
+
+	PrintStringToOLED(1, F("AUTO CAM 1.2"), FontSize::small);
+	sleepTime = millis() + SLEEP_TIME;
+
 }
 
 void ResetOLED() {
 	ClearScreen();
-	PrintToOLED(0, 0, F("DSLR TRIGGER 4.0"));
+	PrintStringToOLED(1, F("AUTO CAM 1.2"), FontSize::small);
 }
 
 void ClearScreen() {
 	u8x8.clearDisplay();
 }
+
+void TurnOLEDPowerSaveOff() {
+	screenInPowerSave = false;
+	u8x8.setPowerSave(0);
+}
+
+void TurnOLEDPowerSaveOn() {
+	screenInPowerSave = true;
+	u8x8.setPowerSave(1);
+}
+
 
 // this is just here to make the rest of the sequence code look more readable
 void Turn(Device device, int onOff) {
@@ -1339,7 +1390,7 @@ void RunRingSequence() {
 void DoASizedDrop(DropSize dropSize) {
 
 	int dropSizeInt = (int)dropSize;
-	int delayMS = dropDelays[dropSize];
+	int delayMS = dropDelays[dropSizeInt];
 
 	Turn(solenoid,ON);
 	delay(delayMS);
@@ -1383,18 +1434,19 @@ void ToggleDropperStream() {
 	if (dropStreamIsRunning) {
 		lastDropTime = 0;		// fire the first drop immediately
 		dropSequenceCount = 0;
-		ClearScreen();
 	} else {
 		Turn(solenoid, OFF);	// ensure solenoid is off when stream stops
 		updateScreen = true;
 	}
+	ClearScreen();
 }
 
 void DoADrop() {
 
 	DoASizedDrop(cfg.dropOneSize);				// open the solenoid for the configured amount of time for the first drop
 	dropSequenceCount ++;
-	PrintToOLEDFullLineX(6, dropSequenceCount, F("Drops: "));
+	PrintStringToOLED(2, F("Drop"), FontSize::large);
+	PrintIntToOLED(3, dropSequenceCount, FontSize::large);
 
 }
 
@@ -1406,7 +1458,7 @@ void RunLaserSequence() {
 	bool isTriggered = false;
 	bool isCancelled = false;
 
-	PrintToOLED(0, 6, F("  Align laser   "));
+	PrintStringToOLED(3, F("Align laser"));
 	Turn(laser,ON);
 
 	// wait for laser to be aligned or user to cancel
@@ -1431,7 +1483,7 @@ void RunLaserSequence() {
 		return;
 	}
 
-	PrintToOLED(0, 6, F(" Laser aligned  "));
+	PrintStringToOLED(4, F("Laser aligned"));
 	delay(UI_LONG_DELAY);
 
 	ClearScreen();					// turn the screen off when shooting
@@ -1492,7 +1544,7 @@ void RunLaserAlignment() {
 	ClearScreen();													// want the screen off when shooting
 
 	bool isCancelled = false;
-	PrintToOLED(0, 3, F("  Align laser   "));
+	PrintStringToOLED(3, F("Align laser"));
 
 	Turn(laser,ON);
 
@@ -1505,9 +1557,9 @@ void RunLaserAlignment() {
 		
 	 	int detected = digitalRead(LASER_DETECT_PIN);				// read Laser sensor
 		if (detected == HIGH) {
-			PrintToOLED(0, 6, F(" Laser aligned  "));
+			PrintStringToOLED(4, F("Laser aligned"));
 		} else {
-			PrintToOLED(0, 6, F(" -------------  "));
+			PrintStringToOLED(4, F(" -------------  "));
 		}
 
 		if (isCancelled == false) {
@@ -1528,9 +1580,9 @@ void RunWatcherSequence() {
 
 	ClearScreen();					// turn the screen off when shooting
 
-	PrintToOLED(0, 2, F("    WAITING     "));
-	PrintToOLED(0, 4, F("      FOR       "));
-	PrintToOLED(0, 6, F("     LIGHT      "));
+	PrintStringToOLED(2, F("WAITING"));
+	PrintStringToOLED(3, F("FOR"));
+	PrintStringToOLED(4, F("LIGHT"));
 
 	// system is armed - now wait for it to be triggered - no delays on this bit
 	while (isTriggered == false && isCancelled == false) {
@@ -1566,7 +1618,7 @@ void RunLightLevelCalibration() {
 	ClearScreen();													// want the screen off when shooting
 
 	bool isCancelled = false;
-	PrintToOLED(0, 4, F("Calibrate Light "));
+	PrintStringToOLED(3, F("Calibrate Light"));
 
 	int calibrationCount = 0;
 	lightCalibrationLevel = 0;
@@ -1654,7 +1706,7 @@ void RunMicrophoneCalibration() {
 	ClearScreen();													// want the screen off when shooting
 
 	bool isCancelled = false;
-	PrintToOLED(0, 4, F(" Calibrate mic  "));
+	PrintStringToOLED(3, F("Calibrate mic"));
 
 	int calibrationCount = 0;
 	soundCalibrationLevel = 0;
@@ -1688,7 +1740,7 @@ void ShowMicrophoneOutput() {
 	ClearScreen();													// want the screen off when shooting
 
 	bool isCancelled = false;
-	PrintToOLED(0, 3, F(" Debug mic  "));
+	PrintStringToOLED(3, F("Debug mic"));
 
 	// getting ready
 	while (isCancelled == false) {
@@ -1698,7 +1750,7 @@ void ShowMicrophoneOutput() {
 		}
 		
 	 	int detected = analogRead(ANALOG_PIN);				// read Laser sensor
-		PrintToOLEDFullLine(6, detected);
+		PrintIntToOLED(5, detected);
 		delay(SEQUENCE_DELAY);
 	}
 
@@ -1799,61 +1851,94 @@ uint8_t NormaliseIntVal8(uint8_t v, uint8_t stepamount, uint8_t minimum, uint8_t
 	return v + (stepamount * direction);
 }
 
-void PrintToOLED(int col, int row, int ival) {
-	String s = String(ival);
-	const char *mes = s.c_str();
-	PrintToOLED(col, row, mes);
-}
-
-void PrintToOLEDFullLineOnOff(int row, bool bval) {
+void PrintOnOffToOLED(int row, bool bval, FontSize size) {
 	String s = bval ? "On" : "Off";
-	PrintToOLEDFullLine(row, s);
+	PrintToOLEDFullLine(row, s, size);
 }
 
-void PrintToOLEDFullLineYesNo(int row, bool bval) {
+void PrintYesNoToOLED(int row, bool bval, FontSize size) {
 	String s = bval ? "Yes" : "No";
-	PrintToOLEDFullLine(row, s);
+	PrintToOLEDFullLine(row, s, size);
 }
 
-void PrintToOLEDFullLine(int row, int ival) {
+void PrintStringToOLED(int row, String message, FontSize size) {
+	PrintToOLEDFullLine(row, message, size);
+}
+
+void PrintIntToOLED(int row, int ival, FontSize size) {
 	String s = String(ival);
-	PrintToOLEDFullLine(row, s);
+	PrintToOLEDFullLine(row, s, size);
 }
 
-void PrintToOLEDFullLine(int row, int ival, String extra) {
+void PrintIntStringToOLED(int row, int ival, String extra, FontSize size) {
 	String s = String(ival) + extra;
-	PrintToOLEDFullLine(row, s);
+	PrintToOLEDFullLine(row, s, size);
 }
 
-void PrintToOLEDFullLineX(int row, int ival, String extra) {
+void PrintStringIntToOLED(int row, String extra, int ival, FontSize size) {
 	String s = extra + String(ival);
-	PrintToOLEDFullLine(row, s);
+	PrintToOLEDFullLine(row, s, size);
 }
 
-void PrintToOLEDFullLine(int row, const char * message) {
+void PrintCharsToOLED(int row, const char * message, FontSize size) {
 	String s = String(message);
-	PrintToOLEDFullLine(row, s);
+	PrintToOLEDFullLine(row, s, size);
 }
 
-void PrintToOLED(int col, int row, String message) {
-	const char *mes = message.c_str();
-	PrintToOLED(col, row, mes);
+void PrintToOLEDPosition(int col, int row, String message, FontSize size) {
+
+	int actualRow = row - 1;
+	switch (size) {
+		case FontSize::small:
+			u8x8.setFont(FONT_SMALL);
+			actualRow *= FONT_ROWS_SMALL;
+			break;
+		case FontSize::medium:
+			u8x8.setFont(FONT_NORMAL);
+			actualRow *= FONT_ROWS_MEDIUM;
+			break;
+		case FontSize::large:
+			u8x8.setFont(FONT_LARGE);
+			actualRow *= FONT_ROWS_LARGE;
+			break;
+	}
+
+	const char *chars = message.c_str();
+	u8x8.drawString(col, actualRow, chars);
 }
 
-void PrintToOLEDFullLine(int row, String message) {
+void PrintToOLEDFullLine(int row, String message, FontSize size) {
 	String blank = "                ";
-	int charsAvailable = 16 - message.length();
+	int len = 16;
+	if (size == FontSize::large) {
+		blank = "        ";
+		len = 8;
+	}
+
+	int charsAvailable = len - message.length();
 	if (charsAvailable < 0) {
 		charsAvailable = 0;
 	}
 	int startChar = charsAvailable / 2;
-	for (int i = 0; i < message.length() && i < 16; i++) {
+	for (int i = 0; i < message.length() && i < len; i++) {
 		blank.setCharAt(i + startChar, message.charAt(i));
 	}
-	const char *mes = blank.c_str();
-	PrintToOLED(0, row, mes);
+	const char *chars = blank.c_str();
+	int actualRow = row - 1;
+	switch (size) {
+		case FontSize::small:
+			u8x8.setFont(FONT_SMALL);
+			actualRow *= FONT_ROWS_SMALL;
+			break;
+		case FontSize::medium:
+			u8x8.setFont(FONT_NORMAL);
+			actualRow *= FONT_ROWS_MEDIUM;
+			break;
+		case FontSize::large:
+			u8x8.setFont(FONT_LARGE);
+			actualRow *= FONT_ROWS_LARGE;
+			break;
+	}
+	u8x8.drawString(0, actualRow, chars);
 }
 
-void PrintToOLED(int col, int row, const char * message) {
-	u8x8.drawString(col, row, message);
-}

@@ -57,7 +57,6 @@ String menuTitles[MenuLastItem];
 
 void InitMenu() {
 
-// 	menuTitles[MenuReady] = 
 	menuTitles[MenuTriggerMode] =							"      Mode      ";
 	menuTitles[MenuRingSections] =						"Num sections    ";
 	menuTitles[MenuRingTotalLEDs] =						"Num LEDS on ring";
@@ -85,10 +84,6 @@ void InitMenu() {
 	menuTitles[MenuAlignLaser] = 						"Align laser     ";
 	menuTitles[MenuCalibrateSoundLevel] =		"Calibrate sound ";
 	menuTitles[MenuCalibrateLightLevel] =		"Calibrate light ";
-	// menuTitles[MenuEnableExternalButton] =	"External button ";
-	// menuTitles[MenuEnableJoyCentreButton] =	"Joystick button ";
-	// menuTitles[MenuJoySetButtonRole] =			"SET button role ";
-	// menuTitles[MenuJoyResetButtonRole] =		"RST button role ";
 	menuTitles[MenuTestCamera] =						"Test Camera     ";
 	menuTitles[MenuTestButton] =						"Test Button     ";
 	menuTitles[MenuTestFlash] =							"Test Flash      ";

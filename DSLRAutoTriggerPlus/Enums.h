@@ -32,7 +32,13 @@ enum NeedleSize {
 	twentytwo
 };
 
-enum DropSize {
+enum class DropSize {
+	small,
+	medium,
+	large
+};
+
+enum class FontSize {
 	small,
 	medium,
 	large

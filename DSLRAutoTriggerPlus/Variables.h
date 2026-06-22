@@ -43,6 +43,8 @@ bool waitingToTestDrop = false;
 bool waitingToTestRingFlash = false;
 bool waitingToCancel = false;
 
+bool screenInPowerSave = false;
+
 bool connectedToWifi = false;
 int soundCalibrationLevel = 0;
 int lightCalibrationLevel = 0;
@@ -51,7 +53,13 @@ int testSection = 0;
 int testLoop = 5;
 int maxLEDs = 0;
 
+float batteryVoltage = 0;
+int batteryReading = 0;
+int batteryPercent = 0;
+
 uint32_t pixelColour = 0;
 bool whiteOnly = true;
 uint32_t holdStartTime = 0;
 uint32_t nextRepeatTime = 0;
+uint32_t sleepTime = 0;
+

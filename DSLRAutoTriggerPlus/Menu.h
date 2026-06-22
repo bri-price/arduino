@@ -1,7 +1,6 @@
 enum MenuMode {
 	MenuReady,
 	MenuTriggerMode,
-
 	MenuDelayBeforeShooting,
 	MenuDelayBeforeDrops,
 	MenuNeedleSize,
@@ -11,20 +10,13 @@ enum MenuMode {
 	MenuDelayBetweenDropSequence,
 	MenuDelayBetweenDropStream,
 	MenuDelayBeforeFlash,
-	
 	MenuDelayAfterLaser,
 	MenuAlignLaser,
-
 	MenuDelayAfterSound,
 	MenuCalibrateSoundLevel,
 	MenuCalibrateLightLevel,
-
 	MenuShootDuration,
-
 	MenuDelayAfterShooting,
-
-
-
 	MenuRingSections,
 	MenuRingTotalLEDs,
 	MenuRingLEDs,
@@ -35,18 +27,12 @@ enum MenuMode {
 	MenuShowRing,
 	MenuRingOnOff,
 	MenuTestRing,
-
-	// MenuEnableExternalButton,
-	// MenuEnableJoyCentreButton,
-	// MenuJoySetButtonRole,
-	// MenuJoyResetButtonRole,
 	MenuTestCamera,
 	MenuTestButton,
 	MenuTestFlash,
 	MenuTestDropSize,
 	MenuTestSolenoid,
 	MenuTestMicrophone,
-
 	MenuSaveSettings,
 	MenuIPAddress,
 	MenuLastItem

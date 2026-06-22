@@ -25,8 +25,8 @@ typedef struct {
 	uint8_t joyResetButtonRole = 1;	// 2 = save
 	bool showRingWhileSetting = false;
 	NeedleSize needleSize = twentyone;
-	DropSize dropOneSize = medium;
-	DropSize dropTwoSize = medium;
+	DropSize dropOneSize = DropSize::medium;
+	DropSize dropTwoSize = DropSize::medium;
 	
 } CONFIGURATION;
 
