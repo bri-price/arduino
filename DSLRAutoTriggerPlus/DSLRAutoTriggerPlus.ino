@@ -115,15 +115,25 @@ Configuration options are as follows:
 #include <LittleFS.h>
 #include <ArduinoOTA.h>
 #include "Secrets.h"
+#include "Defines.h"
+#include "PinDefinitions.h"
 #include "Enums.h"
+#include "Constants.h"
+#include "Variables.h"
+#include "Prototypes.h"
+
 #include "Menu.h"
 #include "Config.h"
-#include "PinDefinitions.h"
-#include "Defines.h"
-#include "Variables.h"
-#include "Constants.h"
 #include "Battery.h"
-#include "Prototypes.h"
+
+#include "HelperFunctions.h"
+#include "OLEDFunctions.h"
+#include "RingFunctions.h"
+#include "TestFunctions.h"
+#include "Sound.h"
+#include "Light.h"
+#include "Laser.h"
+#include "Drops.h"
 
 bool InitLittleFS() {
 	PrintCharsToOLED(7, "File System Init", FontSize::small);
@@ -136,70 +146,6 @@ bool InitLittleFS() {
 	PrintCharsToOLED(8, "File System OK", FontSize::small);
 	delay(UI_LONG_DELAY);
   return true;
-}
-
-int32_t GetPixelColour() {
-	if (whiteOnly) {
-		return pixelColours[cfg.ringBrightness];
-	}
-	int16_t hue16 = cfg.pixelHue * 256;
-	return Adafruit_NeoPixel::ColorHSV(hue16, cfg.pixelSaturation, cfg.pixelValue);
-}
-
-void PrepareRing() {
-
-	pixels.updateLength(cfg.ringTotalLEDs);
-	pixels.updateType(NEO_GRB + NEO_KHZ800);
-	pixels.begin();
-
-}
-
-void LightRingSection(int section) {
-
-	pixelColour = GetPixelColour();
-	int sections = ringSectionVals[cfg.ringSections];
-
-	// if out of range, turn everything off
-	if (section < 1 || section > sections) {
-		for (int i = 0; i < cfg.ringTotalLEDs; i++) {
-			pixels.setPixelColor(i, 0);
-		}
-    pixels.show();
-    return;
-	}
-
-	section -= 1;
-	
-	int sectionStart = section * (cfg.ringTotalLEDs / sections);
-	int sectionEnd = (section + 1) * (cfg.ringTotalLEDs / sections);
-	if (cfg.ringLEDs > 0) {
-		sectionEnd = sectionStart + cfg.ringLEDs;
-	}
-	for (int i = 0; i < cfg.ringTotalLEDs; i++) {
-		if (i >= sectionStart && i < sectionEnd) {
-			pixels.setPixelColor(i, pixelColour);
-		} else {
-			pixels.setPixelColor(i, 0);
-		}
-	}
-  pixels.show();
-}
-
-void LightRingAll() {
-
-	pixelColour = GetPixelColour();
-	for (int i = 0; i < cfg.ringTotalLEDs; i++) {
-		pixels.setPixelColor(i, pixelColour);
-	}
-    pixels.show();
-}
-
-void LightRingOff() {
-
-	for (int i = 0; i < cfg.ringTotalLEDs; i++) {
-		pixels.setPixelColor(i, pixelColours[0]);
-	}
-    pixels.show();
 }
 
 bool InitWifiSSID(char *ssid, char *pass) {
@@ -234,148 +180,6 @@ bool InitWifiSSID(char *ssid, char *pass) {
 	delay(UI_LONG_DELAY);
 	connectedToWifi = true;
 	return true;
-}
-
-bool MenuItemIsValid() {
-
-	// determines whether the newly selected menu item
-	// should be shown, based on other configured options
-	if (cfg.useTwoDrops == false && (menuItem == MenuDropTwoSize || menuItem == MenuDelayBetweenDropSequence)) {
-		return false;
-	}
-
-	// first let's handle the common ones
-	switch (menuItem) {
-		case MenuReady:
-		case MenuTriggerMode:
-		case MenuDelayBeforeFlash:
-		case MenuTestSolenoid:
-		case MenuTestDropSize:
-		case MenuTestCamera:
-		case MenuTestButton:
-		case MenuTestFlash:
-		case MenuSaveSettings:
-		case MenuIPAddress:
-		case MenuShootDuration:
-		case MenuDelayBeforeShooting:
-			return true;
-	}
-
-	switch (cfg.triggerMode) {
-		case laserTriggersFlash:
-		case laserShootsCamera:
-			return (
-				menuItem == MenuAlignLaser ||
-				menuItem == MenuDelayAfterLaser
-			);
-		case soundTriggersFlash:
-		case soundShootsCamera:
-			return (
-				menuItem == MenuCalibrateSoundLevel ||
-				menuItem == MenuTestMicrophone ||
-				menuItem == MenuDelayAfterSound
-			);
-		case lightShootsCamera:
-			return (
-				menuItem == MenuCalibrateLightLevel || 
-				menuItem == MenuDelayAfterSound
-			);
-		case ringFlashWhite:
-			return (
-				menuItem == MenuRingTotalLEDs ||
-				menuItem == MenuRingBrightness ||
-				menuItem == MenuShowRing ||
-				menuItem == MenuRingOnOff
-			);
-		case ringSectionWhite:
-			return (
-				menuItem == MenuRingTotalLEDs ||
-				menuItem == MenuRingLEDs ||
-				menuItem == MenuRingBrightness ||
-				menuItem == MenuShowRing ||
-				menuItem == MenuRingOnOff ||
-				menuItem == MenuRingSections ||
-				menuItem == MenuRingLEDs
-			);
-		case ringFlashHSV:
-			return (
-				menuItem == MenuRingTotalLEDs ||
-				menuItem == MenuRingHue ||
-				menuItem == MenuRingSaturation ||
-				menuItem == MenuRingValue ||
-				menuItem == MenuShowRing ||
-				menuItem == MenuRingOnOff
-			);
-		case ringSectionHSV:
-			return (
-				menuItem == MenuRingTotalLEDs ||
-				menuItem == MenuRingLEDs ||
-				menuItem == MenuRingHue ||
-				menuItem == MenuRingSaturation ||
-				menuItem == MenuRingValue ||
-				menuItem == MenuShowRing ||
-				menuItem == MenuRingSections ||
-				menuItem == MenuRingLEDs
-			);
-		case manual:
-			return (
-				menuItem == MenuDelayBeforeDrops || 
-				menuItem == MenuDropOneSize ||
-				menuItem == MenuRingBrightness ||
-				menuItem == MenuShowRing ||
-				menuItem == MenuUseTwoDrops ||
-				menuItem == MenuDelayBetweenDropStream ||
-				menuItem == MenuDropTwoSize ||
-				menuItem == MenuAlignLaser ||
-				menuItem == MenuDelayAfterLaser ||
-				menuItem == MenuCalibrateSoundLevel ||
-				menuItem == MenuCalibrateLightLevel ||
-				menuItem == MenuTestMicrophone ||
-				menuItem == MenuDelayAfterSound ||
-				menuItem == MenuTestButton ||
-				menuItem == MenuTestSolenoid ||
-				menuItem == MenuTestFlash ||
-				menuItem == MenuDelayBetweenDropSequence ||
-				menuItem == MenuDelayBeforeFlash
-			);
-		case dropStream:
-			return (
-				menuItem == MenuDelayBeforeDrops ||
-				menuItem == MenuDelayBetweenDropStream
-			);
-		case dropSequence:
-			return (
-				menuItem == MenuDelayBeforeDrops ||
-				menuItem == MenuDropOneSize ||
-				menuItem == MenuUseTwoDrops ||
-				menuItem == MenuDelayBetweenDropSequence ||
-				menuItem == MenuDropTwoSize
-			);
-		default:
-			return true;
-	}
-	return true;
-}
-
-void NextMenuItem(int menuDirection) {
-
-	// move to the next menu item either up or down. Skip any that should
-	// not be active, and loop round if it goes past the first or last
-	int currentMenuItem = (int)menuItem  + menuDirection;
-
-	// loop around
-	if (currentMenuItem == -1) {
-		currentMenuItem = ((int)MenuLastItem - 1);	
-	} else if (currentMenuItem == (int)MenuLastItem) {
-		currentMenuItem = 0;
-	}	
-
-	menuItem = (MenuMode)currentMenuItem;
-
-	// do this after looping, in case the first or last one should not be active
-	if (MenuItemIsValid() == false) {
-		NextMenuItem(menuDirection);
-	}
 }
 
 void HandleCors(AsyncWebServerResponse *response) {
@@ -544,7 +348,7 @@ void InitServer() {
 					cfg.joyResetButtonRole   = doc["joyResetButtonRole"]   			| cfg.joyResetButtonRole;
 					cfg.showRingWhileSetting = doc["showRingWhileSetting"]  		| cfg.showRingWhileSetting;
 		
-					SaveSettings();
+					SaveConfigToPreferences();
 					updateScreen = true;
 				}
 				AsyncWebServerResponse *response = request->beginResponse(200, "text/plain", "Done");
@@ -560,72 +364,6 @@ void InitServer() {
 
 	PrintStringToOLED(6, F("Starting server "), FontSize::small);
 	server.begin();
-}
-
-void InitConfig() {
-
-	preferences.begin("dslrtrig", true);
-	cfg.triggerMode          = (TriggerMode)preferences.getUChar("trigMode",    (uint8_t)cfg.triggerMode);
-	cfg.needleSize          = (NeedleSize)preferences.getUChar("needleSize",    (uint8_t)cfg.needleSize);
-	cfg.useTwoDrops          = preferences.getBool ("twoDrops",    cfg.useTwoDrops);
-	cfg.delayBeforeShooting  = preferences.getUShort("dlyShoot",   cfg.delayBeforeShooting);
-	cfg.delayBeforeDrops     = preferences.getUShort("dlyDrops",   cfg.delayBeforeDrops);
-	cfg.dropOneSize          = (DropSize)preferences.getUChar("drop1Size",  (uint8_t)cfg.dropOneSize);
-	cfg.dropTwoSize          = (DropSize)preferences.getUChar("drop2Size",  (uint8_t)cfg.dropTwoSize);
-	cfg.delayBetweenDropSequence    = preferences.getUShort("dlyBtwnDrp", cfg.delayBetweenDropSequence);
-	cfg.delayBetweenDropStream    = preferences.getUShort("dlyBtwStrm", cfg.delayBetweenDropStream);
-	cfg.delayBeforeFlash     = preferences.getUShort("dlyFlash",   cfg.delayBeforeFlash);
-	cfg.shootDuration        = preferences.getUShort("shootDur",   cfg.shootDuration);
-	cfg.delayAfterLaser      = preferences.getUShort("dlyLaser",   cfg.delayAfterLaser);
-	cfg.delayAfterSound      = preferences.getUShort("dlySound",   cfg.delayAfterSound);
-	cfg.delayAfterShooting   = preferences.getUShort("dlyAfterSht",cfg.delayAfterShooting);
-	cfg.lastWifiNum          = preferences.getUChar ("lastWifi",   cfg.lastWifiNum);
-	cfg.ringSections         = preferences.getUChar ("ringSects",  cfg.ringSections);
-	cfg.ringLEDs             = preferences.getUChar ("ringLEDs",   cfg.ringLEDs);
-	cfg.ringBrightness       = preferences.getUChar ("ringBright", cfg.ringBrightness);
-	cfg.pixelHue             = preferences.getUChar ("pixelHue",   cfg.pixelHue);
-	cfg.pixelSaturation      = preferences.getUChar ("pixelSat",   cfg.pixelSaturation);
-	cfg.pixelValue           = preferences.getUChar ("pixelVal",   cfg.pixelValue);
-	cfg.enableExternalButton = preferences.getBool  ("extButton",  cfg.enableExternalButton);
-	cfg.enableJoyCentreButton= preferences.getBool  ("joyBtn",     cfg.enableJoyCentreButton);
-	cfg.joySetButtonRole     = preferences.getUChar ("joySetRole", cfg.joySetButtonRole);
-	cfg.joyResetButtonRole   = preferences.getUChar ("joyRstRole", cfg.joyResetButtonRole);
-	cfg.showRingWhileSetting = preferences.getBool  ("showRing",   cfg.showRingWhileSetting);
-	preferences.end();
-
-	UpdateNumLEDs();
-}
-
-void SaveSettings() {
-
-	preferences.begin("dslrtrig", false);
-	preferences.putUChar ("trigMode",    (uint8_t)cfg.triggerMode);
-	preferences.putUChar ("needleSize",    (uint8_t)cfg.needleSize);
-	preferences.putBool  ("twoDrops",    cfg.useTwoDrops);
-	preferences.putUShort("dlyShoot",    cfg.delayBeforeShooting);
-	preferences.putUShort("dlyDrops",    cfg.delayBeforeDrops);
-	preferences.putUShort("drop1Size",   (uint8_t)cfg.dropOneSize);
-	preferences.putUShort("dlyBtwnDrp",  cfg.delayBetweenDropSequence);
-	preferences.putUShort("dlyBtwStrm",  cfg.delayBetweenDropStream);
-	preferences.putUShort("drop2Size",   (uint8_t)cfg.dropTwoSize);
-	preferences.putUShort("dlyFlash",    cfg.delayBeforeFlash);
-	preferences.putUShort("shootDur",    cfg.shootDuration);
-	preferences.putUShort("dlyLaser",    cfg.delayAfterLaser);
-	preferences.putUShort("dlySound",    cfg.delayAfterSound);
-	preferences.putUShort("dlyAfterSht", cfg.delayAfterShooting);
-	preferences.putUChar ("lastWifi",    cfg.lastWifiNum);
-	preferences.putUChar ("ringSects",   cfg.ringSections);
-	preferences.putUChar ("ringLEDs",    cfg.ringLEDs);
-	preferences.putUChar ("ringBright",  cfg.ringBrightness);
-	preferences.putUChar ("pixelHue",    cfg.pixelHue);
-	preferences.putUChar ("pixelSat",    cfg.pixelSaturation);
-	preferences.putUChar ("pixelVal",    cfg.pixelValue);
-	preferences.putBool  ("extButton",   cfg.enableExternalButton);
-	preferences.putBool  ("joyBtn",      cfg.enableJoyCentreButton);
-	preferences.putUChar ("joySetRole",  cfg.joySetButtonRole);
-	preferences.putUChar ("joyRstRole",  cfg.joyResetButtonRole);
-	preferences.putBool  ("showRing",    cfg.showRingWhileSetting);
-	preferences.end();
 }
 
 void InitGPIO() {
@@ -657,13 +395,6 @@ void InitGPIO() {
 	pinMode(JOY_MID_PIN, INPUT_PULLUP);
 	digitalWrite(JOY_MID_PIN, HIGH);
 
-	// commented out because the physical switches are no longer accessible		
-	// pinMode(JOY_RST_PIN, INPUT_PULLUP);
-	// digitalWrite(JOY_RST_PIN, HIGH);
-
-	// pinMode(JOY_SET_PIN, INPUT_PULLUP);
-	// digitalWrite(JOY_SET_PIN, HIGH);
-
 	pinMode(BUTTON_PIN, INPUT_PULLUP);
 	digitalWrite(BUTTON_PIN, HIGH);
 
@@ -677,14 +408,6 @@ void InitGPIO() {
 	pinMode(ANALOG_PIN, INPUT);
 	
 	Turn(laser,OFF);
-}
-
-void ReadBatteryLevel() {
-
-	batteryReading = analogRead(BATTERY_PIN);
-	float adcVoltage = (batteryReading / 4095.0) * 3.3;  // assuming 12-bit ADC and 3.3 V reference
-	batteryVoltage = adcVoltage * MAX_BATTERY_READING;
-	batteryPercent = GetBatteryPercent(batteryVoltage);
 }
 
 void InitSerial() {
@@ -719,11 +442,44 @@ void InitWifi() {
 	}
 }
 
+void InitWire() {
+	Wire.begin(SDA, SCL);
+  Wire.setClock(400000);   // Fast I2C (400kHz)
+}
+
+void RunSequence() {
+	if (cfg.triggerMode == dropSequence) {
+		RunDropperSequence();
+	} else if (cfg.triggerMode == dropStream) {
+		ToggleDropperStream();
+	} else if (cfg.triggerMode == laserTriggersFlash || cfg.triggerMode == laserShootsCamera) {
+		RunLaserSequence();
+	} else if (cfg.triggerMode == soundTriggersFlash || cfg.triggerMode == soundShootsCamera) {
+		RunListenerSequence();
+	} else if (cfg.triggerMode == lightShootsCamera) {
+		RunWatcherSequence();
+	} else if (cfg.triggerMode == ringFlashWhite) {
+		whiteOnly = true;
+		RunRingSequence();
+	} else if (cfg.triggerMode == ringFlashHSV) {
+		whiteOnly = false;
+		RunRingSequence();
+	} else if (cfg.triggerMode == ringSectionWhite) {
+		whiteOnly = true;
+		RunRingSectionsSequence();
+	} else if (cfg.triggerMode == ringSectionHSV) {
+		whiteOnly = false;
+		RunRingSectionsSequence();
+	} else {
+		debug("Unhandled RunSequence");
+	}
+}
+
 void setup() {
 
 	InitSerial();
-	debugln("InitConfig");
-	InitConfig();
+	debugln("InitPreferences");
+	InitConfigFromPreferences();
 	debugln("InitGPIO");
 	InitGPIO();
 	debugln("InitWire");
@@ -732,6 +488,7 @@ void setup() {
 	InitOLED();
 	debugln("InitWifi");
 	InitWifi();
+	ResetSleepTime();
 	debugln("InitServer");
 	InitServer();
 	debugln("InitLittleFS");
@@ -742,6 +499,7 @@ void setup() {
 	debugln("ResetOLED");
 	ResetOLED();
 	debugln("Done Setup");
+	ResetSleepTime();
 
 	ArduinoOTA
   .onStart([]() {
@@ -764,284 +522,6 @@ void setup() {
   ArduinoOTA.begin();
 }
 
-bool IsButtonPressed() {
-	int iButton = digitalRead(BUTTON_PIN);
-	return (iButton == LOW);
-}
-
-void UpdateNumLEDs() {
-	int numSections = ringSectionVals[cfg.ringSections];
-	maxLEDs = cfg.ringTotalLEDs / numSections;
-
-	if (cfg.ringLEDs > maxLEDs) {
-		cfg.ringLEDs = maxLEDs;
-	}
-}
-
-void DrawMenuItem() {
-
-	char batteryString[17];  // 16 characters + null terminator
-
-	switch (menuItem) {
-		case MenuReady:
-			PrintStringToOLED(1, F("AUTO CAM 1.2"), FontSize::small);
-			PrintStringToOLED(2, F("READY"));
-			PrintStringToOLED(3, F(""));
-
-			ReadBatteryLevel();
-
-			snprintf(
-					batteryString,
-					sizeof(batteryString),
-					"%5.3fV  %3d%%",
-					batteryVoltage,
-					batteryPercent
-			);
-			PrintStringToOLED(7, "", FontSize::small);
-			PrintStringToOLED(8, batteryString, FontSize::small);
-
-			break;
-				
-		case MenuIPAddress:
-			PrintStringToOLED(3, connectedToWifi ? WiFi.localIP().toString() : "disconnected");
-			break;
-		case MenuTriggerMode:
-			PrintStringToOLED(3, triggerModes[cfg.triggerMode]);
-			break;
-		case MenuNeedleSize:
-			PrintStringToOLED(3, needleSizes[cfg.needleSize]);
-			break;
-		case MenuUseTwoDrops:
-			PrintYesNoToOLED(3, cfg.useTwoDrops);
-			break;
-		case MenuRingHue:
-			PrintIntToOLED(3, cfg.pixelHue);
-			break;
-		case MenuRingSaturation:
-			PrintIntToOLED(3, cfg.pixelSaturation);
-			break;
-		case MenuRingValue:
-			PrintIntToOLED(3, cfg.pixelValue);
-			break;
-		case MenuShowRing:
-			PrintYesNoToOLED(3, cfg.showRingWhileSetting);
-			break;
-		case MenuRingOnOff:
-			PrintYesNoToOLED(3, ringOnOff);
-			break;
-		case MenuRingBrightness:
-			PrintStringIntToOLED(3, "Level ", cfg.ringBrightness);
-			break;
-		case MenuRingSections:
-			PrintIntToOLED(3, ringSectionVals[cfg.ringSections]);
-			break;
-		case MenuRingLEDs:
-			if (cfg.ringLEDs == 0) {
-				PrintStringIntToOLED(3, "All: ", cfg.ringLEDs);
-			} else {
-				PrintIntToOLED(3, cfg.ringLEDs);
-			}
-			break;
-		case MenuDelayBeforeShooting:
-			PrintIntStringToOLED(3, cfg.delayBeforeShooting, " ms");
-			break;
-		case MenuShootDuration:
-			PrintIntStringToOLED(3, cfg.shootDuration, " ms");
-			break;
-		case MenuDelayBeforeDrops:
-			PrintIntStringToOLED(3, cfg.delayBeforeDrops, " ms");
-			break;
-		case MenuDropOneSize:
-			PrintStringToOLED(3, dropSizes[(int)cfg.dropOneSize]);
-			break;
-		case MenuDropTwoSize:
-			PrintStringToOLED(3, dropSizes[(int)cfg.dropTwoSize]);
-			break;
-		case MenuDelayBetweenDropSequence:
-			PrintIntStringToOLED(3, cfg.delayBetweenDropSequence, " ms");
-			break;
-		case MenuDelayBetweenDropStream:
-			PrintIntStringToOLED(3, cfg.delayBetweenDropStream, " ms");
-			break;
-		case MenuDelayBeforeFlash:
-			PrintIntStringToOLED(3, cfg.delayBeforeFlash, " ms");
-			break;
-		case MenuDelayAfterLaser:
-			PrintIntStringToOLED(3, cfg.delayAfterLaser, " ms");
-			break;
-		case MenuDelayAfterSound:
-			PrintIntStringToOLED(3, cfg.delayAfterSound, " ms");
-			break;
-		case MenuDelayAfterShooting:
-			PrintIntStringToOLED(3, cfg.delayAfterShooting, " ms");
-			break;
-		case MenuAlignLaser:
-			PrintStringToOLED(3, " ");
-			break;
-		case MenuCalibrateLightLevel:
-			PrintStringToOLED(3, " ");
-			break;
-		case MenuCalibrateSoundLevel:
-			PrintStringToOLED(3, " ");
-			break;
-		case MenuTestMicrophone:
-			PrintStringToOLED(3, " ");
-			break;
-		case MenuSaveSettings:
-			PrintStringToOLED(3, " ");
-			break;
-		case MenuTestCamera:
-			PrintOnOffToOLED(3, cameraTestIsRunning);
-			break;
-		case MenuTestFlash:
-			PrintStringToOLED(3, " ");
-			break;
-		case MenuTestRing:
-			PrintOnOffToOLED(3, ringTestIsRunning || ringSectionTestIsRunning);
-			break;
-		case MenuTestButton:
-			PrintOnOffToOLED(3, buttonTestIsRunning);
-			break;
-		case MenuTestSolenoid:
-			PrintOnOffToOLED(3, solenoidTestIsRunning);
-			break;
-		case MenuTestDropSize:
-			PrintOnOffToOLED(3, dropTestIsRunning);
-			break;
-		default:
-			PrintIntToOLED(3, (int)menuItem);
-			break;
-	}
-}
-
-void UpdateCurrentConfigValue(int direction) {
-
-			switch (menuItem) {
-			case MenuReady:
-			case MenuIPAddress:
-				break;
-			case MenuTriggerMode:
-				cfg.triggerMode = (TriggerMode)NormaliseIntVal8((uint8_t)cfg.triggerMode, 1, 0, 9, true, direction);
-				break;
-			case MenuNeedleSize:
-				cfg.needleSize = (NeedleSize)NormaliseIntVal8((uint8_t)cfg.needleSize, 1, 0, 4, true, direction);
-				break;
-			case MenuUseTwoDrops:
-				cfg.useTwoDrops = !cfg.useTwoDrops;
-				break;
-			case MenuShootDuration:
-				cfg.shootDuration = NormaliseIntVal16(cfg.shootDuration, 10, 10, 5000, false, direction);
-				break;
-			case MenuDelayBeforeShooting:
-				cfg.delayBeforeShooting = NormaliseIntVal16(cfg.delayBeforeShooting, 10, 0, 5000, false, direction);
-				break;
-			case MenuRingHue:
-				cfg.pixelHue = NormaliseIntVal8(cfg.pixelHue, 1, 0, 255, true, direction);
-				if (cfg.showRingWhileSetting) {
-					ringColTestIsRunning = true;
-					whiteOnly = false;
-					Turn(ringflash, ON);
-				}
-				break;
-			case MenuRingSaturation:
-				cfg.pixelSaturation = NormaliseIntVal8(cfg.pixelSaturation, 1, 0, 255, false, direction);
-				if (cfg.showRingWhileSetting) {
-					ringColTestIsRunning = true;
-					whiteOnly = false;
-					Turn(ringflash, ON);
-				}
-				break;
-			case MenuRingValue:
-				cfg.pixelValue = NormaliseIntVal8(cfg.pixelValue, 1, 0, 255, false, direction);
-				if (cfg.showRingWhileSetting) {
-					ringColTestIsRunning = true;
-					whiteOnly = false;
-					Turn(ringflash, ON);
-				}
-				break;
-			case MenuShowRing:
-				cfg.showRingWhileSetting = !cfg.showRingWhileSetting;
-				break;
-				
-			case MenuRingOnOff:
-				ringOnOff = !ringOnOff;
-				break;
-			case MenuRingBrightness:
-				cfg.ringBrightness = NormaliseIntVal8(cfg.ringBrightness, 1, 1, NUMLEVELS, false, direction);
-				break;
-			case MenuRingSections:
-				cfg.ringSections = NormaliseIntVal8(cfg.ringSections, 1, 0, NUMSECTIONS - 1, false, direction);
-				UpdateNumLEDs();
-				break;
-			case MenuRingLEDs:
-				cfg.ringLEDs = NormaliseIntVal8(cfg.ringLEDs, 1, 1, maxLEDs, false, direction);
-				break;
-			case MenuDelayBeforeDrops:
-				cfg.delayBeforeDrops = NormaliseIntVal16(cfg.delayBeforeDrops, 10, 0, 5000, false, direction);
-				break;
-			case MenuDropOneSize:
-				cfg.dropOneSize = (DropSize)NormaliseIntVal8((uint8_t)cfg.dropOneSize, 1, 0, 2, false, direction);
-				break;
-			case MenuDropTwoSize:
-				cfg.dropTwoSize = (DropSize)NormaliseIntVal8((uint8_t)cfg.dropTwoSize, 1, 0, 2, false, direction);
-				break;
-			case MenuDelayBetweenDropSequence:
-				cfg.delayBetweenDropSequence = NormaliseIntVal16(cfg.delayBetweenDropSequence, 1, 10, 2000, false, direction);
-				break;
-			case MenuDelayBetweenDropStream:
-				cfg.delayBetweenDropStream = NormaliseIntVal16(cfg.delayBetweenDropStream, 10, 100, 20000, false, direction);
-				break;
-				
-			case MenuDelayBeforeFlash:
-				cfg.delayBeforeFlash = NormaliseIntVal16(cfg.delayBeforeFlash, 1, 10, 2000, false, direction);
-				break;
-			case MenuDelayAfterLaser:
-				cfg.delayAfterLaser = NormaliseIntVal16(cfg.delayAfterLaser, 1, 0, 2000, false, direction);
-				break;
-			case MenuDelayAfterSound:
-				cfg.delayAfterSound = NormaliseIntVal16(cfg.delayAfterSound, 1, 0, 2000, false, direction);
-				break;
-			case MenuDelayAfterShooting:
-				cfg.delayAfterShooting = NormaliseIntVal16(cfg.delayAfterShooting, 1, 0, 5000, false, direction);
-				break;
-			case MenuAlignLaser:
-				RunLaserAlignment();
-				break;
-			case MenuCalibrateLightLevel:
-				RunLightLevelCalibration();
-				break;
-			case MenuCalibrateSoundLevel:
-				RunMicrophoneCalibration();
-				break;
-			case MenuTestMicrophone:
-				ShowMicrophoneOutput();
-				break;
-			case MenuSaveSettings:
-				SaveSettings();
-				PrintStringToOLED(3, "saved");
-				updateScreen = false;
-				break;
-			case MenuTestCamera:
-				TestCamera();
-				break;
-			case MenuTestFlash:
-				TestFlash();
-				break;
-			case MenuTestRing:
-				TestRingFlash();
-				break;
-			case MenuTestSolenoid:
-				TestSolenoid();
-				break;
-			case MenuTestDropSize:
-				TestDropSize();
-				break;
-			default:
-				debug("Unhandled menu item: ");
-				debugln((int)menuItem);
-				break;
-		}
-}
 
 void loop() {
 
@@ -1120,7 +600,7 @@ void loop() {
 			joystickDown = false;
 			joystickCentre = false;
 			TurnOLEDPowerSaveOff();
-			sleepTime = millis() + SLEEP_TIME;
+			ResetSleepTime();
 		}
 	}
 
@@ -1146,27 +626,24 @@ void loop() {
 					nextRepeatTime = millis() + SLOW_REPEAT;
 			}
 		}
-		sleepTime = millis() + SLEEP_TIME;
+		ResetSleepTime();
 	} else if (joystickUp || joystickDown) {
 
 		updateScreen = true;
-		sleepTime = millis() + SLEEP_TIME;
-
 		NextMenuItem(joystickUp ? -1 : 1);
 		delayVal = downwardsDelay;
-
 		cameraTestIsRunning = false;
 		solenoidTestIsRunning = false;
 		ringTestIsRunning = false;
 		ringColTestIsRunning = false;
 		ringSectionTestIsRunning = false;
-
 		Turn(camera,OFF);
 		Turn(focus,OFF);
 		Turn(solenoid,OFF);
 		Turn(laser,OFF);
 		Turn(flash,OFF);
 		Turn(ringflash, OFF);
+		ResetSleepTime();
 
 	} else {
 
@@ -1177,7 +654,7 @@ void loop() {
 			waitingToShoot = false;
 			RunSequence();
 		} else if (joystickCentre && !lastJoyCentre) {
-			SaveSettings();
+			SaveConfigToPreferences();
 			PrintStringToOLED(3, F("saved"));
 			updateScreen = false;
 		}
@@ -1189,7 +666,7 @@ void loop() {
 		if (dropStreamIsRunning) {
 			if (millis() - lastDropTime >= cfg.delayBetweenDropStream) {
 				lastDropTime = millis();
-				sleepTime = millis() + SLEEP_TIME;	// don't sleep if streaming
+				ResetSleepTime();	// don't sleep if streaming
 				DoADrop();
 			}
 		}
@@ -1223,722 +700,9 @@ void loop() {
 	lastButtonPressed = buttonPressed;
 }
 
-void InitWire() {
-	Wire.begin(SDA, SCL);
-  Wire.setClock(400000);   // Fast I2C (400kHz)
-}
 
-void InitOLED() {
 
-	u8x8.begin();
-  u8x8.setPowerSave(0);	
 
-	PrintStringToOLED(1, F("AUTO CAM 1.2"), FontSize::small);
-	sleepTime = millis() + SLEEP_TIME;
 
-}
 
-void ResetOLED() {
-	ClearScreen();
-	PrintStringToOLED(1, F("AUTO CAM 1.2"), FontSize::small);
-}
-
-void ClearScreen() {
-	u8x8.clearDisplay();
-}
-
-void TurnOLEDPowerSaveOff() {
-	screenInPowerSave = false;
-	u8x8.setPowerSave(0);
-}
-
-void TurnOLEDPowerSaveOn() {
-	screenInPowerSave = true;
-	u8x8.setPowerSave(1);
-}
-
-
-// this is just here to make the rest of the sequence code look more readable
-void Turn(Device device, int onOff) {
-	switch (device) {
-		case camera:
-			digitalWrite(CAMERA_PIN, onOff); 
-			break;
-		case focus:
-			digitalWrite(FOCUS_PIN, onOff); 
-			break;
-		case flash:
-			digitalWrite(FLASH_PIN, onOff); 
-			break;
-		case laser:
-			digitalWrite(LASER_EMIT_PIN, onOff); 
-			break;
-		case solenoid:
-			digitalWrite(SOLENOID_PIN, onOff); 
-			break;
-		case ringflash:
-			if (onOff == OFF) {
-				LightRingOff();
-			} else {
-				LightRingAll();
-			}
-			break;
-		default:
-			debug("Unhandled device: ");
-			debugln((int)device);
-			break;	
-	}
-}
-
-void RunSequence() {
-	if (cfg.triggerMode == dropSequence) {
-		RunDropperSequence();
-	} else if (cfg.triggerMode == dropStream) {
-		ToggleDropperStream();
-	} else if (cfg.triggerMode == laserTriggersFlash || cfg.triggerMode == laserShootsCamera) {
-		RunLaserSequence();
-	} else if (cfg.triggerMode == soundTriggersFlash || cfg.triggerMode == soundShootsCamera) {
-		RunListenerSequence();
-	} else if (cfg.triggerMode == lightShootsCamera) {
-		RunWatcherSequence();
-	} else if (cfg.triggerMode == ringFlashWhite) {
-		whiteOnly = true;
-		RunRingSequence();
-	} else if (cfg.triggerMode == ringFlashHSV) {
-		whiteOnly = false;
-		RunRingSequence();
-	} else if (cfg.triggerMode == ringSectionWhite) {
-		whiteOnly = true;
-		RunRingSectionsSequence();
-	} else if (cfg.triggerMode == ringSectionHSV) {
-		whiteOnly = false;
-		RunRingSectionsSequence();
-	} else {
-		debug("Unhandled RunSequence");
-	}
-}
-
-bool DelayWithCancel(int delayMS){
-
-	int loops = delayMS / 100;
-
-	for (int loop = 0; loop < loops; loop++) {
-		delay(100);
-		if (waitingToCancel) {
-			waitingToCancel = false;
-			return true;
-		}
-	}
-	return false;
-}
-
-void RunRingSectionsSequence() {
-
-	ClearScreen();						// turn the screen off when shooting
-	PrepareRing();
-	int sections = ringSectionVals[cfg.ringSections];
-
-	for (int section = 1; section <= sections; section ++) {
-
-		if (waitingToCancel == true) {
-			waitingToCancel = false;
-			break;
-		}
-		LightRingSection(section);
-		delay(cfg.delayBeforeShooting);		// wait then turn on the camera
-
-		if (waitingToCancel == true) {
-			waitingToCancel = false;
-			break;
-		}
-		Turn(camera,ON);
-
-		if (DelayWithCancel(cfg.shootDuration)) {
-			debugln("Cancelled");
-			break;
-		}
-		Turn(camera,OFF);
-		delay(cfg.delayAfterShooting);		// wait then turn on the camera
-	}
-	
-	Turn(ringflash,OFF);
-	delay(UI_DELAY);
-
-	updateScreen = true;	
-}
-
-void RunRingSequence() {
-
-	ClearScreen();						// turn the screen off when shooting
-	PrepareRing();
-
-	Turn(ringflash,ON);
-	delay(cfg.delayBeforeShooting);		// wait then turn on the camera
-
-	Turn(camera,ON);
-	delay(cfg.shootDuration);		// wait before doing the first drop
-
-	Turn(camera,OFF);
-	delay(cfg.delayAfterShooting);		// wait then turn on the camera
-
-	Turn(ringflash,OFF);
-	delay(UI_DELAY);
-
-	updateScreen = true;	
-}
-
-void DoASizedDrop(DropSize dropSize) {
-
-	int dropSizeInt = (int)dropSize;
-	int delayMS = dropDelays[dropSizeInt];
-
-	Turn(solenoid,ON);
-	delay(delayMS);
-	Turn(solenoid,OFF);
-
-}
-
-void RunDropperSequence() {
-
-	ClearScreen();						// turn the screen off when shooting
-
-	delay(cfg.delayBeforeShooting);		// wait then turn on the camera
-	Turn(camera,ON);
-
-	delay(cfg.delayBeforeDrops);		// wait before doing the first drop
-
-	DoASizedDrop(cfg.dropOneSize);				// open the solenoid for the configured amount of time for the first drop
-
-	if (cfg.useTwoDrops) {
-		delay(cfg.delayBetweenDropSequence);	// wait for the next drop
-		DoASizedDrop(cfg.dropTwoSize);				// open the solenoid for the configured amount of time for the second drop
-	}
-
-	delay(cfg.delayBeforeFlash);		// wait before firing the flash
-	Turn(flash,ON);						// turn on the flash for the configured amount of time
-
-	delay(FLASH_DURATION);
-	Turn(flash,OFF);
-
-	delay(cfg.delayAfterShooting);		// wait before turning off the camera
-	Turn(camera,OFF);
-
-	delay(UI_DELAY);
-	updateScreen = true;
-}
-
-void ToggleDropperStream() {
-
-	dropStreamIsRunning = !dropStreamIsRunning;
-
-	if (dropStreamIsRunning) {
-		lastDropTime = 0;		// fire the first drop immediately
-		dropSequenceCount = 0;
-	} else {
-		Turn(solenoid, OFF);	// ensure solenoid is off when stream stops
-		updateScreen = true;
-	}
-	ClearScreen();
-}
-
-void DoADrop() {
-
-	DoASizedDrop(cfg.dropOneSize);				// open the solenoid for the configured amount of time for the first drop
-	dropSequenceCount ++;
-	PrintStringToOLED(2, F("Drop"), FontSize::large);
-	PrintIntToOLED(3, dropSequenceCount, FontSize::large);
-
-}
-
-void RunLaserSequence() {
-
-	delay(cfg.delayBeforeShooting);		// wait before startig
-
-	bool isArmed = false;
-	bool isTriggered = false;
-	bool isCancelled = false;
-
-	PrintStringToOLED(3, F("Align laser"));
-	Turn(laser,ON);
-
-	// wait for laser to be aligned or user to cancel
-	while (isArmed == false && isCancelled == false) {
-
-		if (IsButtonPressed()) {
-			isCancelled = true;
-		} else {
-
-		 	int detected = digitalRead(LASER_DETECT_PIN);				// read Laser sensor
-			if (detected == HIGH) {
-				isArmed = true;
-			} else {
-				delay(UI_DELAY);
-			}
-		}
-	}
-
-	if (isCancelled) {
-		updateScreen = true;
-		Turn(laser,OFF);
-		return;
-	}
-
-	PrintStringToOLED(4, F("Laser aligned"));
-	delay(UI_LONG_DELAY);
-
-	ClearScreen();					// turn the screen off when shooting
-
-	if (cfg.triggerMode == laserTriggersFlash) {
-		Turn(camera,ON);
-	}
-
-	// system is armed - now wait for it to be triggered - no delays on this bit
-	while (isTriggered == false && isCancelled == false) {
-
-	 	int detected = digitalRead(LASER_DETECT_PIN);				// read Laser sensor
-		if (detected == LOW) {
-			isTriggered = true;
-		} else {
-			if (IsButtonPressed()) {
-				isCancelled = true;										// user can cancel sequence using the same button as to start
-			}
-		}
-		yield();
-	}
-
-	Turn(laser,OFF);
-
-	if (isCancelled) {
-		Turn(camera,OFF);
-		updateScreen = true;
-		return;
-	}
-
-	if (cfg.delayAfterLaser > 0) {
-		delay(cfg.delayAfterLaser);											// wait the flash delay time to trigger flash
-	}
-
-	if (cfg.triggerMode == laserTriggersFlash) {
-
-		Turn(flash,ON);
-		delay(FLASH_DURATION);											// keep flash trigger pin high long enough to trigger flash
-		Turn(flash,OFF);
-
-		delay(cfg.delayAfterShooting);										// wait the flash delay time to trigger flash
-		Turn(camera,OFF);
-
-	} else {
-
-		Turn(camera,ON);
-		delay(CAMERA_DURATION);											// keep camera trigger pin high long enough to trigger camera
-		Turn(camera,OFF);
-	}
-
-
-	delay(UI_DELAY);														// keeps the system in a pause mode to avoid false triggers
-	updateScreen = true;
-}
-
-void RunLaserAlignment() {
-
-	ClearScreen();													// want the screen off when shooting
-
-	bool isCancelled = false;
-	PrintStringToOLED(3, F("Align laser"));
-
-	Turn(laser,ON);
-
-	// getting ready
-	while (isCancelled == false) {
-
-		if (IsButtonPressed()) {
-			isCancelled = true;
-		}
-		
-	 	int detected = digitalRead(LASER_DETECT_PIN);				// read Laser sensor
-		if (detected == HIGH) {
-			PrintStringToOLED(4, F("Laser aligned"));
-		} else {
-			PrintStringToOLED(4, F(" -------------  "));
-		}
-
-		if (isCancelled == false) {
-			delay(UI_DELAY);
-		}
-	}
-
-	Turn(laser,OFF);
-	ClearScreen();													// want the screen off when shooting
-	updateScreen = true;
-}
-
-void RunWatcherSequence() {
-
-	bool isArmed = false;
-	bool isTriggered = false;
-	bool isCancelled = false;
-
-	ClearScreen();					// turn the screen off when shooting
-
-	PrintStringToOLED(2, F("WAITING"));
-	PrintStringToOLED(3, F("FOR"));
-	PrintStringToOLED(4, F("LIGHT"));
-
-	// system is armed - now wait for it to be triggered - no delays on this bit
-	while (isTriggered == false && isCancelled == false) {
-
-	 	int detected = analogRead(ANALOG_PIN);				// read Laser sensor
-		if (detected > lightCalibrationLevel) {
-			isTriggered = true;
-		} else {
-			if (IsButtonPressed()) {
-				isCancelled = true;										// user can cancel sequence using the same button as to start
-			}
-		}
-		yield();
-	}
-
-	if (isCancelled) {
-		Turn(camera,OFF);
-		updateScreen = true;
-		return;
-	}
-
-	Turn(camera,ON);
-	delay(CAMERA_DURATION);											// keep camera trigger pin high long enough to trigger camera
-	Turn(camera,OFF);
-
-	delay(UI_DELAY);														// keeps the system in a pause mode to avoid false triggers
-	updateScreen = true;
-}
-
-void RunLightLevelCalibration() {
-
-	debugln("Running light level calibration");
-	ClearScreen();													// want the screen off when shooting
-
-	bool isCancelled = false;
-	PrintStringToOLED(3, F("Calibrate Light"));
-
-	int calibrationCount = 0;
-	lightCalibrationLevel = 0;
-	// getting ready
-	while (isCancelled == false && calibrationCount < 10000) {
-
-		if (IsButtonPressed()) {
-			isCancelled = true;
-		}
-
-	 	int detected = analogRead(ANALOG_PIN);				// read Laser sensor
-	 	if (lightCalibrationLevel == 0 ||(detected < lightCalibrationLevel)) {
-			lightCalibrationLevel = detected;
-	 	}
-
-		calibrationCount++;
-		yield();
-	}
-	lightCalibrationLevel += 80;
-
-	ClearScreen();													// want the screen off when shooting
-	updateScreen = true;
-}
-
-void RunListenerSequence() {
-
-	delay(cfg.delayBeforeShooting);		// wait before startig
-
-	bool isArmed = false;
-	bool isTriggered = false;
-	bool isCancelled = false;
-
-	ClearScreen();					// turn the screen off when shooting
-
-	if (cfg.triggerMode == soundTriggersFlash) {
-		Turn(camera,ON);
-	}
-
-	// system is armed - now wait for it to be triggered - no delays on this bit
-	while (isTriggered == false && isCancelled == false) {
-
-	 	int detected = analogRead(ANALOG_PIN);				// read Laser sensor
-		if (detected < soundCalibrationLevel) {
-			isTriggered = true;
-		} else {
-			if (IsButtonPressed()) {
-				isCancelled = true;										// user can cancel sequence using the same button as to start
-			}
-		}
-		yield();
-	}
-
-	if (isCancelled) {
-		Turn(camera,OFF);
-		updateScreen = true;
-		return;
-	}
-
-	if (cfg.delayAfterSound > 0) {
-		delay(cfg.delayAfterSound);											// wait the flash delay time to trigger flash
-	}
-	
-	if (cfg.triggerMode == soundTriggersFlash) {
-
-		Turn(flash,ON);
-		delay(FLASH_DURATION);											// keep flash trigger pin high long enough to trigger flash
-		Turn(flash,OFF);
-
-		delay(cfg.delayAfterShooting);										// wait the flash delay time to trigger flash
-		Turn(camera,OFF);
-
-	} else {	// soundTriggerCamera
-
-		Turn(camera,ON);
-		delay(CAMERA_DURATION);											// keep camera trigger pin high long enough to trigger camera
-		Turn(camera,OFF);
-	}
-
-	delay(UI_DELAY);														// keeps the system in a pause mode to avoid false triggers
-	updateScreen = true;
-}
-
-void RunMicrophoneCalibration() {
-
-	ClearScreen();													// want the screen off when shooting
-
-	bool isCancelled = false;
-	PrintStringToOLED(3, F("Calibrate mic"));
-
-	int calibrationCount = 0;
-	soundCalibrationLevel = 0;
-	// getting ready
-	while (isCancelled == false && calibrationCount < 10000) {
-
-		if (IsButtonPressed()) {
-			isCancelled = true;
-		}
-
-	 	int detected = analogRead(ANALOG_PIN);				// read Laser sensor
-	 	if (soundCalibrationLevel == 0) {
-			soundCalibrationLevel = detected;
-	 	} else {
-	 		if (detected < soundCalibrationLevel) {
-				soundCalibrationLevel = detected;
-	 		}
-	 	}
-
-		calibrationCount++;
-		yield();
-	}
-	soundCalibrationLevel -= 80;
-
-	ClearScreen();													// want the screen off when shooting
-	updateScreen = true;
-}
-
-void ShowMicrophoneOutput() {
-
-	ClearScreen();													// want the screen off when shooting
-
-	bool isCancelled = false;
-	PrintStringToOLED(3, F("Debug mic"));
-
-	// getting ready
-	while (isCancelled == false) {
-
-		if (IsButtonPressed()) {
-			isCancelled = true;
-		}
-		
-	 	int detected = analogRead(ANALOG_PIN);				// read Laser sensor
-		PrintIntToOLED(5, detected);
-		delay(SEQUENCE_DELAY);
-	}
-
-	ClearScreen();													// want the screen off when shooting
-	updateScreen = true;
-}
-
-void TestCamera() {
-	Turn(camera,(cameraTestIsRunning ? OFF: ON));
-	cameraTestIsRunning = !cameraTestIsRunning;
-}
-
-
-void TestSolenoid() {
-	Turn(solenoid,(solenoidTestIsRunning ? OFF: ON));
-	solenoidTestIsRunning = !solenoidTestIsRunning;
-}
-
-void TestDropSize() {
-
-	if (solenoidTestIsRunning) {
-		Turn(solenoid, OFF);
-		solenoidTestIsRunning = false;
-		delay(2000);
-	}
-
-	dropTestIsRunning = true;
-
-	DoASizedDrop(cfg.dropOneSize);				// open the solenoid for the configured amount of time for the first drop
-
-	if (cfg.useTwoDrops) {
-		delay(cfg.delayBetweenDropSequence);	// wait for the next drop
-		DoASizedDrop(cfg.dropTwoSize);		// open the solenoid for the configured amount of time for the second drop
-	}
-
-	dropTestIsRunning = false;
-}
-
-
-void TestFlash() {
-	Turn(flash,ON);
-	delay(FLASH_DURATION);	// keep flash trigger pin high long enough to trigger flash
-	Turn(flash,OFF);
-}
-
-void TestRingFlash() {
-
-	if (cfg.triggerMode == ringSectionWhite || cfg.triggerMode == ringSectionHSV) {
-		whiteOnly = cfg.triggerMode == ringSectionWhite;
-		ringSectionTestIsRunning = !ringSectionTestIsRunning;
-	} else {
-		whiteOnly = cfg.triggerMode == ringFlashWhite;
-		Turn(ringflash,(ringTestIsRunning ? OFF : ON));
-		ringTestIsRunning = !ringTestIsRunning;
-	}
-}
-
-void TestRingSection() {
-
-	testLoop++;
-	if (testLoop > 4) {
-		testLoop = 0;
-		testSection++;
-		if (testSection > ringSectionVals[cfg.ringSections]) {
-			testSection = 1;
-		}
-		LightRingSection(testSection);
-	}
-	delay(UI_DELAY);
-}
-
-uint16_t NormaliseIntVal16(uint16_t v, uint16_t stepamount, uint16_t minimum, uint16_t maximum, bool loopValues, int direction) {
-
-	if (direction > 0) {
-		if ((maximum - v) < stepamount) { // the stepamount would take us over the max, so
-			return loopValues ? minimum : maximum;
-		}
-	} else {
-		if ((v - minimum) < stepamount) { // the stepamount would take us below the min, so
-			return loopValues ? maximum : minimum;
-		}
-	}
-
-	return v + (stepamount * direction);
-}
-
-uint8_t NormaliseIntVal8(uint8_t v, uint8_t stepamount, uint8_t minimum, uint8_t maximum, bool loopValues, int direction) {
-
-	if (direction > 0) {
-		if ((maximum - v) < stepamount) { // the stepamount would take us over the max, so
-			return loopValues ? minimum : maximum;
-		}
-	} else {
-		if ((v - minimum) < stepamount) { // the stepamount would take us below the min, so
-			return loopValues ? maximum : minimum;
-		}
-	}
-	return v + (stepamount * direction);
-}
-
-void PrintOnOffToOLED(int row, bool bval, FontSize size) {
-	String s = bval ? "On" : "Off";
-	PrintToOLEDFullLine(row, s, size);
-}
-
-void PrintYesNoToOLED(int row, bool bval, FontSize size) {
-	String s = bval ? "Yes" : "No";
-	PrintToOLEDFullLine(row, s, size);
-}
-
-void PrintStringToOLED(int row, String message, FontSize size) {
-	PrintToOLEDFullLine(row, message, size);
-}
-
-void PrintIntToOLED(int row, int ival, FontSize size) {
-	String s = String(ival);
-	PrintToOLEDFullLine(row, s, size);
-}
-
-void PrintIntStringToOLED(int row, int ival, String extra, FontSize size) {
-	String s = String(ival) + extra;
-	PrintToOLEDFullLine(row, s, size);
-}
-
-void PrintStringIntToOLED(int row, String extra, int ival, FontSize size) {
-	String s = extra + String(ival);
-	PrintToOLEDFullLine(row, s, size);
-}
-
-void PrintCharsToOLED(int row, const char * message, FontSize size) {
-	String s = String(message);
-	PrintToOLEDFullLine(row, s, size);
-}
-
-void PrintToOLEDPosition(int col, int row, String message, FontSize size) {
-
-	int actualRow = row - 1;
-	switch (size) {
-		case FontSize::small:
-			u8x8.setFont(FONT_SMALL);
-			actualRow *= FONT_ROWS_SMALL;
-			break;
-		case FontSize::medium:
-			u8x8.setFont(FONT_NORMAL);
-			actualRow *= FONT_ROWS_MEDIUM;
-			break;
-		case FontSize::large:
-			u8x8.setFont(FONT_LARGE);
-			actualRow *= FONT_ROWS_LARGE;
-			break;
-	}
-
-	const char *chars = message.c_str();
-	u8x8.drawString(col, actualRow, chars);
-}
-
-void PrintToOLEDFullLine(int row, String message, FontSize size) {
-	String blank = "                ";
-	int len = 16;
-	if (size == FontSize::large) {
-		blank = "        ";
-		len = 8;
-	}
-
-	int charsAvailable = len - message.length();
-	if (charsAvailable < 0) {
-		charsAvailable = 0;
-	}
-	int startChar = charsAvailable / 2;
-	for (int i = 0; i < message.length() && i < len; i++) {
-		blank.setCharAt(i + startChar, message.charAt(i));
-	}
-	const char *chars = blank.c_str();
-	int actualRow = row - 1;
-	switch (size) {
-		case FontSize::small:
-			u8x8.setFont(FONT_SMALL);
-			actualRow *= FONT_ROWS_SMALL;
-			break;
-		case FontSize::medium:
-			u8x8.setFont(FONT_NORMAL);
-			actualRow *= FONT_ROWS_MEDIUM;
-			break;
-		case FontSize::large:
-			u8x8.setFont(FONT_LARGE);
-			actualRow *= FONT_ROWS_LARGE;
-			break;
-	}
-	u8x8.drawString(0, actualRow, chars);
-}
 

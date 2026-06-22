@@ -4,8 +4,8 @@ struct BatteryPoint {
 };
 
 const BatteryPoint table[] = {
-  {4.20,100},
-  {4.15,95},
+  {4.19,100},
+  {4.14,95},
   {4.11,90},
   {4.08,85},
   {4.02,80},
@@ -21,10 +21,10 @@ const BatteryPoint table[] = {
   {3.77,30},
   {3.75,25},
   {3.73,20},
-  {3.71,15},
-  {3.69,10},
-  {3.61,5},
-  {3.50,0}
+  {3.70,15},
+  {3.65,10},
+  {3.55,5},
+  {3.40,0}
 };
 
 int GetBatteryPercent(float v) {
@@ -41,4 +41,12 @@ int GetBatteryPercent(float v) {
   }
 
   return 0;
+}
+
+void ReadBatteryLevel() {
+
+	batteryReading = analogRead(BATTERY_PIN);
+	float adcVoltage = (batteryReading / 4095.0) * 3.3;  // assuming 12-bit ADC and 3.3 V reference
+	batteryVoltage = adcVoltage * MAX_BATTERY_READING;
+	batteryPercent = GetBatteryPercent(batteryVoltage);
 }
